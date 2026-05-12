@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<!--
+  cardapio.html — Página dedicada ao Cardápio
+  =============================================
+  Página secundária do site Aurum, focada apenas no menu completo.
+  Reutilizamos o mesmo CSS e JS — a beleza de separar estilo/comportamento em
+  arquivos externos é que múltiplas páginas compartilham os mesmos arquivos.
+
+  Estrutura é parecida com index.html mas:
+  - Sem hero gigante (a página é sobre o cardápio, não sobre boas-vindas)
+  - Header menor mostrando "Cardápio" como contexto
+  - Grid de pratos completo organizado por categorias
+  - Filtros funcionam graças ao mesmo script.js (procura classes .filtro-btn e .card-prato)
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cardápio — Aurum Restaurante</title>
+
+  <meta name="description" content="Cardápio completo do Aurum: entradas, pratos principais, sobremesas e bebidas." />
+
+  <!--
+    CSP idêntica à do index.html — todos os mesmos recursos.
+    Em projetos maiores, considera-se mover a CSP para headers HTTP do servidor
+    (mais seguro pois usuários não podem modificar via DevTools facilmente).
+  -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             style-src 'self' https://fonts.googleapis.com;
+             font-src https://fonts.gstatic.com;
+             img-src 'self' data: https://images.unsplash.com;
+             script-src 'self';
+             frame-ancestors 'none';" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+      <circle cx='50' cy='55' r='40' fill='%23c9a84c'/>
+      <path d='M 15 55 Q 15 20 50 20 Q 85 20 85 55 Z' fill='%231a1a1a'/>
+      <circle cx='50' cy='20' r='5' fill='%23c9a84c'/>
+    </svg>" />
+</head>
+
+<body>
+
+  <!-- Cursor personalizado (mesmo do index) -->
+  <div id="cursor" aria-hidden="true"></div>
+
+  <!-- Barra de progresso de scroll -->
+  <div id="barra-progresso" aria-hidden="true"></div>
+
+  <!--
+    HEADER — Mesma estrutura do index.html mas com "Cardápio" marcado como ativo.
+    Os outros links levam de volta ao index.html + âncora (#secao).
+    Quando o usuário clica em "Sobre" daqui, o browser:
+    1. Carrega index.html
+    2. Rola até a seção #sobre automaticamente
+  -->
+  <header id="header" role="banner">
+    <a href="index.html" class="nav-logo" aria-label="Aurum Restaurante — voltar ao início">
+      <img src="assets/logo.svg" alt="Logo Aurum Restaurante" width="80" height="48" />
+    </a>
+
+    <nav role="navigation" aria-label="Menu principal">
+      <ul class="nav-lista">
+        <li><a href="index.html#hero"        class="nav-link">Início</a></li>
+        <li><a href="index.html#sobre"       class="nav-link">Sobre</a></li>
+        <li><a href="cardapio.html"          class="nav-link ativo">Cardápio</a></li>
+        <li><a href="index.html#localizacao" class="nav-link">Localização</a></li>
+        <li><a href="index.html#contato"     class="nav-link">Contato</a></li>
+      </ul>
+    </nav>
+
+    <button class="nav-hamburguer" id="btn-menu" aria-label="Abrir menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main>
+
+    <!--
+      HEADER DA PÁGINA — Não é o hero gigante do index, apenas um cabeçalho
+      mais discreto que dá contexto à página.
+      Usamos classe .pagina-header (definida em style.css) para estilizar.
+    -->
+    <section class="pagina-header" aria-label="Cardápio do Aurum">
+      <div class="container">
+        <span class="secao-tag" data-animar="aparecer">Gastronomia de Excelência</span>
+        <h1 class="pagina-titulo" data-animar="aparecer">Nosso Cardápio</h1>
+        <div class="secao-divisor"></div>
+        <p class="pagina-descricao" data-animar="aparecer">
+          Pratos elaborados com ingredientes selecionados de pequenos produtores locais.
+          Filtre por categoria abaixo para explorar nossas criações.
+        </p>
+      </div>
+    </section>
+
+    <!--
+      SEÇÃO DO CARDÁPIO COMPLETO
+      Mesma estrutura do index, mas com TODOS os pratos.
+      O script.js trata os filtros automaticamente — não precisamos repetir código JS aqui.
+    -->
+    <section id="cardapio" aria-label="Lista completa de pratos">
+      <div class="container">
+
+        <!-- Filtros de categoria -->
+        <div class="cardapio-filtros" role="group" aria-label="Filtrar por categoria">
+          <button class="filtro-btn ativo" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button class="filtro-btn" data-filtro="entrada" aria-pressed="false">Entradas</button>
+          <button class="filtro-btn" data-filtro="principal" aria-pressed="false">Pratos Principais</button>
+          <button class="filtro-btn" data-filtro="sobremesa" aria-pressed="false">Sobremesas</button>
+          <button class="filtro-btn" data-filtro="bebida" aria-pressed="false">Bebidas</button>
+        </div>
+
+        <!--
+          GRID COMPLETO DO CARDÁPIO
+          Cada <article> é um prato individual.
+          data-categoria é usado pelo JavaScript para filtrar.
+          As fotos vêm do Unsplash (CDN gratuito).
+        -->
+        <div class="cardapio-grid" id="cardapio-grid">
+
+          <!-- ====================== ENTRADAS ====================== -->
+
+          <article class="card-prato" data-categoria="entrada" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1625938145744-533e82c1b22b?w=600&q=80&auto=format"
+                alt="Carpaccio de wagyu com rúcula e parmesão"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Entrada</span>
+              <h3 class="card-nome">Carpaccio de Wagyu</h3>
+              <p class="card-descricao">Fatias finíssimas de wagyu com rúcula orgânica, parmesão 24 meses e azeite trufado.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 89</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="entrada" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1559561853-08451507cbe7?w=600&q=80&auto=format"
+                alt="Vieiras grelhadas com manteiga de ervas"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Entrada</span>
+              <h3 class="card-nome">Vieira Grelhada</h3>
+              <p class="card-descricao">Vieiras ao molho de manteiga de ervas com caviar de limão siciliano e microverdes.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 115</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="entrada" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&q=80&auto=format"
+                alt="Bruschetta com tomate e manjericão"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Entrada</span>
+              <h3 class="card-nome">Bruschetta Trufada</h3>
+              <p class="card-descricao">Pão italiano artesanal com tomate confitado, burrata, manjericão fresco e óleo de trufa branca.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 62</span>
+                <span class="card-detalhe">3 unidades</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="entrada" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1565299543923-37dd37887442?w=600&q=80&auto=format"
+                alt="Sopa cremosa com guarnição"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Entrada</span>
+              <h3 class="card-nome">Bisque de Lagosta</h3>
+              <p class="card-descricao">Creme aveludado de lagosta com toque de conhaque, espuma de açafrão e crocante de pão de centeio.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 95</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- ====================== PRATOS PRINCIPAIS ====================== -->
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600&q=80&auto=format"
+                alt="Filé mignon ao molho demi-glace"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Filé ao Demi-Glace</h3>
+              <p class="card-descricao">Filé mignon grelhado com molho demi-glace de trufas, purê de batata baroa e aspargos.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 185</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1485921325833-c519f76c4927?w=600&q=80&auto=format"
+                alt="Salmão grelhado com guarnições"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Salmão Noir</h3>
+              <p class="card-descricao">Salmão selado com crosta de ervas negras, risoto de tinta de lula e espuma de limão.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 165</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80&auto=format"
+                alt="Peito de pato confitado com molho de laranja"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Magret de Pato</h3>
+              <p class="card-descricao">Peito de pato confitado, molho de laranja com gengibre e farofa de castanha do pará.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 178</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600&q=80&auto=format"
+                alt="Risoto cremoso com cogumelos"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Risoto de Funghi</h3>
+              <p class="card-descricao">Risoto cremoso com mix de cogumelos selvagens (porcini, shitake, paris) e parmesão envelhecido.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 142</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80&auto=format"
+                alt="Massa fresca com molho refinado"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Tagliatelle ao Tartufo</h3>
+              <p class="card-descricao">Massa fresca artesanal ao molho de manteiga noisette com lascas de trufa negra e parmesão.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 158</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1611489935424-6ac86f3d2261?w=600&q=80&auto=format"
+                alt="Cordeiro assado com legumes"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Cordeiro Provençal</h3>
+              <p class="card-descricao">Costela de cordeiro com crosta de ervas, redução de vinho tinto e gratinado de batatas dauphinoise.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 215</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- ====================== SOBREMESAS ====================== -->
+
+          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80&auto=format"
+                alt="Mousse de chocolate com calda"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Sobremesa</span>
+              <h3 class="card-nome">Mousse Noir</h3>
+              <p class="card-descricao">Mousse de chocolate 70% cacau, calda de caramelo salgado e farofa de amêndoas tostadas.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 68</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=600&q=80&auto=format"
+                alt="Crème brûlée com casquinha caramelizada"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Sobremesa</span>
+              <h3 class="card-nome">Crème Brûlée</h3>
+              <p class="card-descricao">Creme sedoso de baunilha de Madagascar com casquinha de açúcar caramelizado na hora.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 58</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80&auto=format"
+                alt="Tiramisu clássico italiano"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Sobremesa</span>
+              <h3 class="card-nome">Tiramisù Classico</h3>
+              <p class="card-descricao">Receita italiana tradicional com mascarpone, café espresso, biscoito savoiardi e cacau em pó.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 64</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&q=80&auto=format"
+                alt="Cheesecake artesanal"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Sobremesa</span>
+              <h3 class="card-nome">Cheesecake de Frutas</h3>
+              <p class="card-descricao">Cheesecake cremoso com base de biscoito amanteigado e calda de frutas vermelhas da estação.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 56</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- ====================== BEBIDAS ====================== -->
+
+          <article class="card-prato" data-categoria="bebida" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=600&q=80&auto=format"
+                alt="Taça de vinho tinto"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Bebida</span>
+              <h3 class="card-nome">Carta de Vinhos</h3>
+              <p class="card-descricao">Seleção do nosso sommelier — tintos encorpados, brancos refrescantes e espumantes premium.</p>
+              <div class="card-rodape">
+                <span class="card-preco">A partir de R$ 120</span>
+                <span class="card-detalhe">Por garrafa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="bebida" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=600&q=80&auto=format"
+                alt="Coquetel autoral em taça elegante"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Bebida</span>
+              <h3 class="card-nome">Coquetéis Autorais</h3>
+              <p class="card-descricao">Drinks criados pelo bartender com destilados artesanais, frutas da estação e ervas frescas.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 45</span>
+                <span class="card-detalhe">Por unidade</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="bebida" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80&auto=format"
+                alt="Espumante em taça"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Bebida</span>
+              <h3 class="card-nome">Champagnes</h3>
+              <p class="card-descricao">Champagnes franceses e espumantes nacionais premiados — perfeitos para celebrar momentos especiais.</p>
+              <div class="card-rodape">
+                <span class="card-preco">A partir de R$ 280</span>
+                <span class="card-detalhe">Por garrafa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="bebida" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=600&q=80&auto=format"
+                alt="Café espresso servido"
+                loading="lazy"
+                width="600" height="400"
+              />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Bebida</span>
+              <h3 class="card-nome">Cafés Especiais</h3>
+              <p class="card-descricao">Grãos selecionados de fazendas brasileiras — espresso, cappuccino, latte e métodos especiais.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 18</span>
+                <span class="card-detalhe">Por unidade</span>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- fim cardapio-grid -->
+
+        <!-- Botão CTA para reservar mesa -->
+        <div class="cardapio-cta" data-animar="aparecer">
+          <p class="cardapio-cta-texto">Encontrou algo que te interessou?</p>
+          <a href="index.html#contato" class="btn-primario">Reservar Mesa</a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER — mesmo do index, apenas links levam a index.html#secao -->
+  <footer id="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="footer-col">
+          <img src="assets/logo.svg" alt="Aurum" class="footer-logo" width="80" height="48" />
+          <p class="footer-missao">
+            Gastronomia que transforma ingredientes em memórias inesquecíveis.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-titulo">Navegação</h4>
+          <ul class="footer-lista">
+            <li><a href="index.html#hero" class="footer-link">Início</a></li>
+            <li><a href="index.html#sobre" class="footer-link">Sobre Nós</a></li>
+            <li><a href="cardapio.html" class="footer-link">Cardápio</a></li>
+            <li><a href="index.html#localizacao" class="footer-link">Localização</a></li>
+            <li><a href="index.html#contato" class="footer-link">Contato</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-titulo">Contato</h4>
+          <address class="footer-endereco">
+            Rua das Acácias, 450<br />
+            Jardim Gourmet, SP<br />
+            <a href="tel:+5511999999999" class="footer-link">(11) 9 9999-9999</a><br />
+            <a href="mailto:reservas@aurum.com.br" class="footer-link">reservas@aurum.com.br</a>
+          </address>
+        </div>
+
+      </div>
+
+      <div class="footer-rodape">
+        <div class="footer-divisor"></div>
+        <p class="footer-copy">
+          &copy; 2024 Restaurante Aurum. Todos os direitos reservados.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão voltar ao topo -->
+  <button id="btn-topo" aria-label="Voltar ao topo da página" title="Voltar ao topo" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!-- Container de toasts -->
+  <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Script principal — mesma instância que roda no index.html -->
+  <script src="script.js"></script>
+
+</body>
+</html>

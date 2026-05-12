@@ -142,71 +142,52 @@ function iniciarLoadingScreen() {
 }
 
 /* ============================================================
-   3. CURSOR PERSONALIZADO
+   3. CURSOR PERSONALIZADO (minimalista)
    ============================================================
-   Capturamos o movimento do mouse e movemos nosso cursor div.
-   Dois elementos com velocidades levemente diferentes criam
-   o efeito de "arrasto" — parece mais orgânico e elegante.
+   Cursor simples: um anel dourado que segue o mouse.
+   Cresce levemente quando passa sobre elementos interativos.
 */
 function iniciarCursor() {
   const cursor = qs('#cursor');
-  const circulo = qs('.cursor-circulo');
-  const ponto = qs('.cursor-ponto');
-
-  if (!cursor || !circulo || !ponto) return;
+  if (!cursor) return;
 
   /*
     matchMedia verifica uma media query CSS.
-    'pointer: coarse' = dispositivo de toque (dedo, caneta) — sem cursor
-    'pointer: fine'   = mouse — cursor preciso
+    'pointer: coarse' = dispositivo de toque (dedo) — sem mouse, sem cursor
     Em touch devices, não precisamos do cursor customizado.
   */
   if (window.matchMedia('(pointer: coarse)').matches) {
     cursor.style.display = 'none';
     document.body.style.cursor = 'auto';
-    return; // sai da função — não instala o cursor em touch
+    return;
   }
-
-  // Posição atual do cursor (atualizada no mousemove)
-  let mouseX = -100;
-  let mouseY = -100;
 
   /*
     mousemove dispara continuamente enquanto o mouse se move.
-    e.clientX e e.clientY são as coordenadas em relação à janela (viewport).
+    Posicionamos o cursor exatamente em e.clientX/Y (a margin negativa do CSS
+    cuida da centralização).
   */
   document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-
-    // Move o cursor inteiro com transform (mais eficiente que top/left)
-    // translate(X, Y) posiciona o elemento — mais performático que mudar top/left
-    cursor.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+    cursor.style.left = `${e.clientX}px`;
+    cursor.style.top = `${e.clientY}px`;
   });
 
   /*
-    Efeito de hover nos links e botões:
-    Quando o cursor está sobre um elemento interativo, o círculo aumenta.
-    querySelectorAll retorna todos os links, botões e inputs da página.
+    Efeito de hover: cursor cresce ao passar sobre elementos interativos.
+    Em vez de adicionar listeners em cada elemento, usamos delegação de eventos:
+    escutamos no document e checamos se o alvo (event.target) é interativo.
+    Mais eficiente — funciona também em elementos adicionados dinamicamente.
   */
-  const elementosInterativos = qsAll('a, button, .filtro-btn, .card-prato');
-
-  elementosInterativos.forEach((el) => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
-    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest('a, button, input, textarea, .card-prato')) {
+      cursor.classList.add('hover');
+    }
   });
 
-  /*
-    mousedown/mouseup: clique visual — o cursor "espreme" ao clicar
-  */
-  document.addEventListener('mousedown', () => {
-    circulo.style.transform = 'translate(-50%, -50%) scale(0.8)';
-    ponto.style.transform = 'translate(-50%, -50%) scale(1.5)';
-  });
-
-  document.addEventListener('mouseup', () => {
-    circulo.style.transform = 'translate(-50%, -50%) scale(1)';
-    ponto.style.transform = 'translate(-50%, -50%) scale(1)';
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest('a, button, input, textarea, .card-prato')) {
+      cursor.classList.remove('hover');
+    }
   });
 }
 

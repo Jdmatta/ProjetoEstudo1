@@ -60,9 +60,14 @@
     content="default-src 'self';
              style-src 'self' https://fonts.googleapis.com;
              font-src https://fonts.gstatic.com;
-             img-src 'self' data:;
+             img-src 'self' data: https://images.unsplash.com;
              script-src 'self';
              frame-ancestors 'none';" />
+  <!--
+    Adicionamos 'https://images.unsplash.com' ao img-src para permitir
+    o carregamento de fotos reais do Unsplash (CDN gratuito de imagens).
+    Cada domínio externo precisa ser declarado explicitamente na CSP.
+  -->
 
   <!--
     GOOGLE FONTS com SRI (Subresource Integrity):
@@ -123,16 +128,13 @@
   </div>
 
   <!--
-    CURSOR PERSONALIZADO:
-    Substituímos o cursor padrão do mouse por um círculo dourado estilizado.
-    Isso é feito via JavaScript — capturamos a posição do mouse e movemos este div.
-    Em dispositivos touch (celular/tablet), o cursor é desabilitado automaticamente.
-    aria-hidden="true" indica para leitores de tela que este elemento deve ser ignorado.
+    CURSOR PERSONALIZADO MINIMALISTA:
+    Um anel dourado que segue o mouse. Cresce ao passar sobre links/botões.
+    JavaScript captura a posição do mouse e atualiza left/top deste div.
+    Em dispositivos touch, é desabilitado automaticamente.
+    aria-hidden="true" faz leitores de tela ignorarem este elemento decorativo.
   -->
-  <div id="cursor" aria-hidden="true">
-    <div class="cursor-circulo"></div>
-    <div class="cursor-ponto"></div>
-  </div>
+  <div id="cursor" aria-hidden="true"></div>
 
   <!--
     BARRA DE PROGRESSO DE SCROLL:
@@ -161,11 +163,11 @@
     -->
     <nav role="navigation" aria-label="Menu principal">
       <ul class="nav-lista">
-        <li><a href="#hero"       class="nav-link ativo" data-secao="hero">Início</a></li>
-        <li><a href="#sobre"      class="nav-link"       data-secao="sobre">Sobre</a></li>
-        <li><a href="#cardapio"   class="nav-link"       data-secao="cardapio">Cardápio</a></li>
-        <li><a href="#localizacao" class="nav-link"      data-secao="localizacao">Localização</a></li>
-        <li><a href="#contato"    class="nav-link"       data-secao="contato">Contato</a></li>
+        <li><a href="#hero"        class="nav-link ativo" data-secao="hero">Início</a></li>
+        <li><a href="#sobre"       class="nav-link"       data-secao="sobre">Sobre</a></li>
+        <li><a href="cardapio.html" class="nav-link">Cardápio</a></li>
+        <li><a href="#localizacao" class="nav-link"       data-secao="localizacao">Localização</a></li>
+        <li><a href="#contato"     class="nav-link"       data-secao="contato">Contato</a></li>
       </ul>
     </nav>
 
@@ -329,69 +331,41 @@
 
         <div class="secao-cabecalho" data-animar="aparecer">
           <span class="secao-tag">Gastronomia</span>
-          <h2 class="secao-titulo">Nosso Cardápio</h2>
+          <h2 class="secao-titulo">Pratos em Destaque</h2>
           <div class="secao-divisor"></div>
           <p class="secao-descricao">
-            Ingredientes sazonais, técnicas refinadas e apresentação impecável.
+            Uma amostra das nossas criações. Veja o cardápio completo para todas as opções.
           </p>
         </div>
 
         <!--
-          FILTROS DE CATEGORIA:
-          Botões que filtram os cards do cardápio.
-          aria-pressed indica ao leitor de tela se o botão está ativo ou não.
+          DESTAQUES DO CARDÁPIO:
+          No index.html mostramos só os 3 pratos em destaque.
+          O cardápio completo, com filtros e mais opções, fica em cardapio.html.
+          Imagens vindas do Unsplash — CDN gratuito de fotografias profissionais.
+          Em produção considere:
+          - Hospedar imagens próprias (controle total + sem dependência externa)
+          - Usar formatos modernos como WebP (menor tamanho)
+          - Definir width/height nos <img> evita layout shift durante carregamento
         -->
-        <div class="cardapio-filtros" role="group" aria-label="Filtrar por categoria">
-          <button class="filtro-btn ativo" data-filtro="todos" aria-pressed="true">Todos</button>
-          <button class="filtro-btn" data-filtro="entrada" aria-pressed="false">Entradas</button>
-          <button class="filtro-btn" data-filtro="principal" aria-pressed="false">Pratos Principais</button>
-          <button class="filtro-btn" data-filtro="sobremesa" aria-pressed="false">Sobremesas</button>
-          <button class="filtro-btn" data-filtro="bebida" aria-pressed="false">Bebidas</button>
-        </div>
-
-        <!-- Grade de cards do cardápio -->
         <div class="cardapio-grid" id="cardapio-grid">
 
-          <!-- ENTRADAS -->
-          <article class="card-prato" data-categoria="entrada" data-animar="card">
+          <!-- DESTAQUE 1: Filé Mignon (Prato Principal) -->
+          <article class="card-prato" data-animar="card">
             <div class="card-imagem">
-              <img src="assets/prato-01.svg" alt="Carpaccio de Wagyu com Rúcula" loading="lazy" />
-              <!-- loading="lazy" faz o browser só carregar imagens quando elas ficam visíveis -->
-            </div>
-            <div class="card-conteudo">
-              <span class="card-tag">Entrada</span>
-              <h3 class="card-nome">Carpaccio de Wagyu</h3>
-              <p class="card-descricao">Fatias finíssimas de wagyu com rúcula orgânica, parmesão 24 meses e azeite trufado.</p>
-              <div class="card-rodape">
-                <span class="card-preco">R$ 89</span>
-                <span class="card-detalhe">Para 1 pessoa</span>
-              </div>
-            </div>
-          </article>
-
-          <article class="card-prato" data-categoria="entrada" data-animar="card">
-            <div class="card-imagem card-imagem-placeholder">
-              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
-                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🦐</text>
-                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Entrada</text>
-              </svg>
-            </div>
-            <div class="card-conteudo">
-              <span class="card-tag">Entrada</span>
-              <h3 class="card-nome">Vieira Grelhada</h3>
-              <p class="card-descricao">Vieiras ao molho de manteiga de ervas com caviar de limão siciliano e microverdes.</p>
-              <div class="card-rodape">
-                <span class="card-preco">R$ 115</span>
-                <span class="card-detalhe">Para 1 pessoa</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- PRATOS PRINCIPAIS -->
-          <article class="card-prato" data-categoria="principal" data-animar="card">
-            <div class="card-imagem">
-              <img src="assets/prato-02.svg" alt="Filé Mignon ao Molho Demi-Glace" loading="lazy" />
+              <!--
+                loading="lazy" faz o browser só carregar a imagem quando ela
+                fica próxima da viewport — economiza dados e acelera carga inicial.
+                width/height ajudam o browser a reservar espaço (evita layout shift).
+                Parâmetros do Unsplash: w=600 (largura), q=80 (qualidade), auto=format (servir WebP se suportado)
+              -->
+              <img
+                src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600&q=80&auto=format"
+                alt="Filé mignon grelhado com molho demi-glace"
+                loading="lazy"
+                width="600"
+                height="400"
+              />
             </div>
             <div class="card-conteudo">
               <span class="card-tag">Prato Principal</span>
@@ -404,13 +378,16 @@
             </div>
           </article>
 
-          <article class="card-prato" data-categoria="principal" data-animar="card">
-            <div class="card-imagem card-imagem-placeholder">
-              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
-                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🐟</text>
-                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Principal</text>
-              </svg>
+          <!-- DESTAQUE 2: Salmão (Prato Principal) -->
+          <article class="card-prato" data-animar="card">
+            <div class="card-imagem">
+              <img
+                src="https://images.unsplash.com/photo-1485921325833-c519f76c4927?w=600&q=80&auto=format"
+                alt="Salmão grelhado com guarnições"
+                loading="lazy"
+                width="600"
+                height="400"
+              />
             </div>
             <div class="card-conteudo">
               <span class="card-tag">Prato Principal</span>
@@ -423,29 +400,16 @@
             </div>
           </article>
 
-          <article class="card-prato" data-categoria="principal" data-animar="card">
-            <div class="card-imagem card-imagem-placeholder">
-              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
-                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🦆</text>
-                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Principal</text>
-              </svg>
-            </div>
-            <div class="card-conteudo">
-              <span class="card-tag">Prato Principal</span>
-              <h3 class="card-nome">Magret de Pato</h3>
-              <p class="card-descricao">Peito de pato confitado, molho de laranja com gengibre, farofa de castanha do pará.</p>
-              <div class="card-rodape">
-                <span class="card-preco">R$ 178</span>
-                <span class="card-detalhe">Para 1 pessoa</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- SOBREMESAS -->
-          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
+          <!-- DESTAQUE 3: Mousse de Chocolate (Sobremesa) -->
+          <article class="card-prato" data-animar="card">
             <div class="card-imagem">
-              <img src="assets/prato-03.svg" alt="Mousse de Chocolate com Caramelo" loading="lazy" />
+              <img
+                src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80&auto=format"
+                alt="Mousse de chocolate com calda"
+                loading="lazy"
+                width="600"
+                height="400"
+              />
             </div>
             <div class="card-conteudo">
               <span class="card-tag">Sobremesa</span>
@@ -458,65 +422,13 @@
             </div>
           </article>
 
-          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
-            <div class="card-imagem card-imagem-placeholder">
-              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
-                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🍮</text>
-                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Sobremesa</text>
-              </svg>
-            </div>
-            <div class="card-conteudo">
-              <span class="card-tag">Sobremesa</span>
-              <h3 class="card-nome">Crème Brûlée de Baunilha</h3>
-              <p class="card-descricao">Creme sedoso de baunilha de Madagascar com casquinha de açúcar caramelizado na hora.</p>
-              <div class="card-rodape">
-                <span class="card-preco">R$ 58</span>
-                <span class="card-detalhe">Para 1 pessoa</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- BEBIDAS -->
-          <article class="card-prato" data-categoria="bebida" data-animar="card">
-            <div class="card-imagem card-imagem-placeholder">
-              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
-                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🍷</text>
-                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Bebida</text>
-              </svg>
-            </div>
-            <div class="card-conteudo">
-              <span class="card-tag">Bebida</span>
-              <h3 class="card-nome">Seleção de Vinhos</h3>
-              <p class="card-descricao">Carta de vinhos selecionados pelo nosso sommelier — tintos, brancos e espumantes premium.</p>
-              <div class="card-rodape">
-                <span class="card-preco">A partir de R$ 120</span>
-                <span class="card-detalhe">Por garrafa</span>
-              </div>
-            </div>
-          </article>
-
-          <article class="card-prato" data-categoria="bebida" data-animar="card">
-            <div class="card-imagem card-imagem-placeholder">
-              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
-                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🍹</text>
-                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Bebida</text>
-              </svg>
-            </div>
-            <div class="card-conteudo">
-              <span class="card-tag">Bebida</span>
-              <h3 class="card-nome">Coquetéis Autorais</h3>
-              <p class="card-descricao">Drinks criados pelo nosso bartender com destilados artesanais, frutas da estação e ervas frescas.</p>
-              <div class="card-rodape">
-                <span class="card-preco">R$ 45</span>
-                <span class="card-detalhe">Por unidade</span>
-              </div>
-            </div>
-          </article>
-
         </div><!-- fim cardapio-grid -->
+
+        <!-- Botão para a página de cardápio completo -->
+        <div class="cardapio-cta" data-animar="aparecer">
+          <a href="cardapio.html" class="btn-primario">Ver Cardápio Completo →</a>
+        </div>
+
       </div>
     </section>
 
@@ -834,7 +746,7 @@
           <ul class="footer-lista">
             <li><a href="#hero" class="footer-link">Início</a></li>
             <li><a href="#sobre" class="footer-link">Sobre Nós</a></li>
-            <li><a href="#cardapio" class="footer-link">Cardápio</a></li>
+            <li><a href="cardapio.html" class="footer-link">Cardápio</a></li>
             <li><a href="#localizacao" class="footer-link">Localização</a></li>
             <li><a href="#contato" class="footer-link">Contato</a></li>
           </ul>
