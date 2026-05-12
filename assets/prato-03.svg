@@ -1,0 +1,61 @@
+<!--
+  Ilustração SVG de sobremesa: mousse de chocolate com calda dourada.
+  Demonstra como SVGs podem simular texturas e sombras com gradientes e opacidade.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <radialGradient id="prato3-grad" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" style="stop-color:#faf6f0" />
+      <stop offset="100%" style="stop-color:#ede0cc" />
+    </radialGradient>
+    <radialGradient id="mousse-grad" cx="40%" cy="30%" r="55%">
+      <stop offset="0%" style="stop-color:#6b3520" />
+      <stop offset="100%" style="stop-color:#2c1008" />
+    </radialGradient>
+    <radialGradient id="calda-grad" cx="50%" cy="0%" r="80%">
+      <stop offset="0%" style="stop-color:#e8c840" />
+      <stop offset="100%" style="stop-color:#a07010" />
+    </radialGradient>
+  </defs>
+
+  <!-- Sombra do prato -->
+  <ellipse cx="152" cy="157" rx="126" ry="122" fill="#c0a888" opacity="0.2" />
+  <!-- Prato -->
+  <circle cx="150" cy="150" r="126" fill="url(#prato3-grad)" />
+  <circle cx="150" cy="150" r="126" fill="none" stroke="#c9a84c" stroke-width="2" opacity="0.5" />
+  <circle cx="150" cy="150" r="108" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.25" />
+
+  <!-- Base da mousse (disco oval de chocolate) -->
+  <ellipse cx="150" cy="165" rx="55" ry="12" fill="#1a0800" opacity="0.4" />
+
+  <!-- Corpo da mousse (forma de cúpula — como quenelle oval) -->
+  <ellipse cx="150" cy="158" rx="52" ry="45" fill="url(#mousse-grad)" />
+  <!-- Brilho na mousse (reflexo claro) -->
+  <ellipse cx="135" cy="135" rx="18" ry="12" fill="#8b4a30" opacity="0.4" transform="rotate(-20 135 135)" />
+
+  <!-- Calda de caramelo escorrendo -->
+  <path d="M 150 115 Q 155 125 165 130 Q 175 135 178 150 Q 180 160 172 168"
+        fill="none" stroke="url(#calda-grad)" stroke-width="6" stroke-linecap="round" opacity="0.85" />
+  <path d="M 148 113 Q 140 122 132 128 Q 122 135 120 150 Q 118 162 128 168"
+        fill="none" stroke="url(#calda-grad)" stroke-width="5" stroke-linecap="round" opacity="0.75" />
+  <!-- Pool de calda na base -->
+  <ellipse cx="150" cy="175" rx="60" ry="10" fill="url(#calda-grad)" opacity="0.5" />
+
+  <!-- Folha de hortelã (decoração verde no topo) -->
+  <ellipse cx="150" cy="112" rx="10" ry="16" fill="#3a8a30" transform="rotate(10 150 112)" />
+  <ellipse cx="158" cy="115" rx="8" ry="13" fill="#4a9a40" transform="rotate(-15 158 115)" opacity="0.9" />
+  <!-- Nervura da folha -->
+  <line x1="150" y1="100" x2="150" y2="128" stroke="#2a6a20" stroke-width="1" opacity="0.5" />
+
+  <!-- Farofa de amêndoa (pequenos ovais bege no prato) -->
+  <ellipse cx="100" cy="170" rx="5" ry="3" fill="#d4a870" transform="rotate(25 100 170)" opacity="0.9" />
+  <ellipse cx="110" cy="178" rx="4.5" ry="2.5" fill="#c89860" transform="rotate(-10 110 178)" opacity="0.85" />
+  <ellipse cx="192" cy="172" rx="5" ry="3" fill="#d4a870" transform="rotate(40 192 172)" opacity="0.9" />
+  <ellipse cx="200" cy="162" rx="4" ry="2.5" fill="#c89860" transform="rotate(-20 200 162)" opacity="0.8" />
+
+  <!-- Açúcar de confeiteiro (pequenos pontos brancos) -->
+  <circle cx="120" cy="155" r="2" fill="white" opacity="0.7" />
+  <circle cx="115" cy="162" r="1.5" fill="white" opacity="0.6" />
+  <circle cx="185" cy="145" r="2" fill="white" opacity="0.65" />
+  <circle cx="190" cy="155" r="1.5" fill="white" opacity="0.6" />
+</svg>

@@ -1,0 +1,39 @@
+<!--
+  Logo do restaurante em formato SVG (Scalable Vector Graphics).
+  SVG é um formato de imagem vetorial — diferente de PNG/JPG, não perde qualidade
+  ao ser aumentado ou diminuído, pois é descrito por formas matemáticas, não pixels.
+  Aqui criamos um logo simples: uma cúpula de prato (cloche) com detalhes dourados.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120">
+  <!-- Definições: gradientes reutilizáveis dentro do SVG -->
+  <defs>
+    <!-- Gradiente dourado para dar profundidade ao logo -->
+    <linearGradient id="grad-dourado" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f0d080;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#a07820;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Base do prato (elipse horizontal) -->
+  <ellipse cx="100" cy="90" rx="80" ry="8" fill="url(#grad-dourado)" />
+
+  <!-- Cúpula do prato (semi-círculo) — a tampa característica de restaurante fino -->
+  <path d="M 25 90 Q 25 35 100 35 Q 175 35 175 90 Z" fill="url(#grad-dourado)" />
+
+  <!-- Detalhe: linha decorativa na cúpula -->
+  <path d="M 40 90 Q 40 50 100 50 Q 160 50 160 90" fill="none" stroke="#1a1a1a" stroke-width="1.5" opacity="0.3" />
+
+  <!-- Botão/alça no topo da cúpula -->
+  <circle cx="100" cy="35" r="6" fill="url(#grad-dourado)" />
+  <rect x="97" y="20" width="6" height="15" rx="3" fill="url(#grad-dourado)" />
+
+  <!-- Nome do restaurante abaixo do logo -->
+  <text
+    x="100" y="112"
+    text-anchor="middle"
+    font-family="Georgia, serif"
+    font-size="11"
+    letter-spacing="3"
+    fill="#c9a84c"
+  >AURUM</text>
+</svg>

@@ -1,0 +1,2059 @@
+/*
+  style.css — Estilos do Restaurante Aurum
+  ==========================================
+  CSS (Cascading Style Sheets = Folhas de Estilo em Cascata) define a APARÊNCIA do site.
+  "Em cascata" significa que as regras se aplicam em ordem — regras mais específicas
+  ou que vêm depois no arquivo sobrescrevem as anteriores.
+
+  Estrutura deste arquivo:
+  1. Variáveis globais (:root)
+  2. Reset e base
+  3. Loading screen
+  4. Cursor personalizado
+  5. Barra de progresso
+  6. Header e navegação
+  7. Seção Hero
+  8. Seção Sobre
+  9. Seção Cardápio
+  10. Seção Localização
+  11. Seção Contato
+  12. Toast notifications
+  13. Botão voltar ao topo
+  14. Banner LGPD
+  15. Footer
+  16. Animações globais (Intersection Observer)
+  17. Responsividade (mobile/tablet)
+  18. Acessibilidade (prefers-reduced-motion)
+*/
+
+/* ============================================================
+   1. VARIÁVEIS GLOBAIS (:root)
+   ============================================================
+   :root é o elemento raiz do HTML (equivalente ao <html>).
+   Definir variáveis aqui permite reutilizá-las em todo o CSS.
+   Para mudar a cor principal do site inteiro, basta alterar UMA linha aqui.
+
+   Sintaxe: --nome-da-variavel: valor;
+   Uso:     color: var(--cor-dourado);
+*/
+:root {
+  /* Paleta de cores */
+  --cor-fundo:        #111111;   /* preto principal — fundo do site */
+  --cor-fundo-2:      #1a1a1a;   /* preto um pouco mais claro — seções alternadas */
+  --cor-fundo-3:      #222222;   /* cinza escuro — cards e elementos elevados */
+  --cor-dourado:      #c9a84c;   /* dourado principal — cor de destaque */
+  --cor-dourado-claro:#e8c86a;   /* dourado claro — hover e detalhes */
+  --cor-dourado-escuro:#8b6914;  /* dourado escuro — sombras douradas */
+  --cor-texto:        #f0e6d3;   /* creme — texto principal */
+  --cor-texto-suave:  #a09080;   /* bege acinzentado — texto secundário */
+  --cor-borda:        rgba(201, 168, 76, 0.25); /* dourado semitransparente — bordas */
+
+  /* Tipografia */
+  --fonte-titulo: 'Playfair Display', Georgia, serif;  /* serifada — elegante, clássica */
+  --fonte-corpo:  'Lato', Arial, sans-serif;           /* sem serifa — legível, moderna */
+
+  /* Espaçamento e layout */
+  --largura-max:    1200px;   /* largura máxima do conteúdo centralizado */
+  --espacamento:    5rem;     /* espaçamento padrão entre seções */
+  --raio-borda:     12px;     /* arredondamento de bordas */
+  --raio-borda-sm:  6px;
+
+  /* Animações e transições */
+  --transicao:       0.4s ease;           /* duração padrão de transições suaves */
+  --transicao-rapida:0.2s ease;
+  --transicao-lenta: 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* curva suave */
+
+  /* Sombras */
+  --sombra-dourada: 0 0 25px rgba(201, 168, 76, 0.35);
+  --sombra-card:    0 8px 32px rgba(0, 0, 0, 0.5);
+  --sombra-hover:   0 16px 48px rgba(0, 0, 0, 0.7), 0 0 30px rgba(201, 168, 76, 0.3);
+}
+
+/* ============================================================
+   2. RESET E BASE
+   ============================================================
+   Browsers têm estilos padrão diferentes (margin, padding, fontes).
+   O "reset" remove esses padrões para termos controle total.
+*/
+
+/* Aplica a TODOS os elementos e seus pseudo-elementos (::before, ::after) */
+*,
+*::before,
+*::after {
+  /* box-sizing: border-box faz width/height incluir padding e border.
+     Padrão: border-box. Sem isso, um elemento com width:200px + padding:20px
+     ficaria com 240px — confuso! Com border-box, fica exatamente 200px. */
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* scroll-behavior: smooth faz links âncora (#secao) rolarem suavemente
+     em vez de pular abruptamente para o destino */
+  scroll-behavior: smooth;
+  font-size: 16px; /* base para unidades rem: 1rem = 16px */
+}
+
+body {
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  font-weight: 300;          /* Lato Light — mais elegante para textos longos */
+  line-height: 1.7;          /* espaçamento entre linhas para melhor leitura */
+  overflow-x: hidden;        /* esconde scroll horizontal indesejado */
+
+  /* cursor: none esconde o cursor padrão do mouse.
+     Usaremos nosso cursor personalizado em seu lugar.
+     O JS verifica se é touch device — se for, revertemos para auto. */
+  cursor: none;
+}
+
+/* Restaura cursor padrão em links e botões para acessibilidade */
+a, button, input, textarea, select {
+  cursor: none; /* o cursor personalizado cuida disso */
+}
+
+/* Imagens responsivas por padrão */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Remove estilos padrão de listas */
+ul, ol {
+  list-style: none;
+}
+
+/* Remove decoração de links */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Container centralizado — usado em todas as seções */
+.container {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* Estilos padrão das seções */
+section {
+  padding: var(--espacamento) 0;
+}
+
+/* Seções com fundo alternado para criar contraste visual */
+#sobre,
+#contato {
+  background-color: var(--cor-fundo-2);
+}
+
+/* ============================================================
+   3. LOADING SCREEN — Tela de Carregamento
+   ============================================================
+   Aparece ao abrir o site e some após tudo carregar.
+   position: fixed cobre toda a tela por cima de tudo (z-index alto).
+*/
+#loading-screen {
+  position: fixed;     /* fixa na tela, não rola com o conteúdo */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--cor-fundo);
+  z-index: 10000;      /* número altíssimo = fica na frente de TUDO */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  /* transition para o fade-out suave quando o JS remover */
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+/* Estado "escondendo" — adicionado pelo JS antes de remover */
+#loading-screen.saindo {
+  opacity: 0;
+  visibility: hidden; /* visibility: hidden ainda ocupa espaço; opacity: 0 apenas some */
+}
+
+.loading-logo {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Cúpula de prato animada (loading indicator temático) */
+.loading-cloche {
+  position: relative;
+  width: 80px;
+  height: 70px;
+}
+
+.loading-dome {
+  position: absolute;
+  bottom: 15px;
+  left: 0;
+  width: 80px;
+  height: 55px;
+  background: linear-gradient(135deg, var(--cor-dourado-claro), var(--cor-dourado-escuro));
+  border-radius: 50px 50px 0 0;  /* apenas cantos superiores arredondados */
+  animation: pulsar 1.5s ease-in-out infinite;
+}
+
+.loading-base {
+  position: absolute;
+  bottom: 0;
+  left: -5px;
+  width: 90px;
+  height: 15px;
+  background: var(--cor-dourado);
+  border-radius: 50%;
+}
+
+.loading-handle {
+  position: absolute;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 18px;
+  background: var(--cor-dourado);
+  border-radius: 6px;
+}
+
+.loading-texto {
+  font-family: var(--fonte-titulo);
+  font-size: 1.8rem;
+  letter-spacing: 0.5rem;
+  color: var(--cor-dourado);
+}
+
+/* Barra de progresso de carregamento */
+.loading-barra {
+  width: 200px;
+  height: 2px;
+  background: rgba(201, 168, 76, 0.2);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.loading-barra-interna {
+  height: 100%;
+  background: var(--cor-dourado);
+  border-radius: 1px;
+  /* animation: encher-barra vai de 0% a 90% enquanto a página carrega */
+  animation: encher-barra 2s ease-out forwards;
+}
+
+/* ============================================================
+   4. CURSOR PERSONALIZADO
+   ============================================================
+   Dois elementos sobrepostos que seguem o mouse via JavaScript.
+   pointer-events: none garante que não bloqueiam cliques.
+*/
+#cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none; /* "fantasma" — não intercepta cliques do usuário */
+  z-index: 9999;
+
+  /* O cursor começa fora da tela */
+  transform: translate(-100px, -100px);
+}
+
+/* Círculo externo maior (anel) */
+.cursor-circulo {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--cor-dourado);
+  border-radius: 50%;
+  transform: translate(-50%, -50%); /* centraliza em relação ao ponto do cursor */
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, transform 0.1s ease;
+}
+
+/* Ponto central menor */
+.cursor-ponto {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--cor-dourado);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.05s ease; /* move mais rápido que o anel — cria efeito de arrasto */
+}
+
+/* Estado "hover" — quando o cursor está sobre link ou botão */
+#cursor.hover .cursor-circulo {
+  width: 55px;
+  height: 55px;
+  border-color: var(--cor-dourado-claro);
+  background: rgba(201, 168, 76, 0.08);
+}
+
+/* ============================================================
+   5. BARRA DE PROGRESSO DE SCROLL
+   ============================================================
+   Linha fina no topo que aumenta de largura conforme o usuário rola.
+   O JS atualiza a propriedade CSS --progresso em tempo real.
+*/
+#barra-progresso {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--cor-dourado-escuro), var(--cor-dourado), var(--cor-dourado-claro));
+  z-index: 9998;
+  width: 0%;          /* começa em 0, JS muda via style.width */
+  transition: width 0.1s linear; /* atualização suave */
+  box-shadow: 0 0 10px var(--cor-dourado);  /* brilho dourado */
+}
+
+/* ============================================================
+   6. HEADER E NAVEGAÇÃO
+   ============================================================
+   O header fica fixo no topo. Ao rolar, o JS adiciona .compacto
+   que o encolhe para ocupar menos espaço.
+*/
+#header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;    /* fica sobre o conteúdo mas abaixo do cursor e loading */
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 3rem;
+
+  /* Transição suave de todos os valores que mudam no .compacto */
+  transition: padding var(--transicao), background var(--transicao), box-shadow var(--transicao);
+}
+
+/* Fundo do header quando no topo — transparente */
+#header::before {
+  content: '';
+  position: absolute;
+  inset: 0; /* shorthand para top: 0; right: 0; bottom: 0; left: 0 */
+  background: linear-gradient(180deg, rgba(17,17,17,0.95) 0%, transparent 100%);
+  transition: opacity var(--transicao);
+  pointer-events: none;
+}
+
+/* Header compactado após 80px de scroll */
+#header.compacto {
+  padding: 0.8rem 3rem;
+  background: rgba(17, 17, 17, 0.98);
+  box-shadow: 0 2px 30px rgba(0, 0, 0, 0.8), 0 1px 0 var(--cor-borda);
+  backdrop-filter: blur(10px); /* desfoca o conteúdo atrás — efeito vidro */
+}
+
+/* Logo no header */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  z-index: 1;        /* sobre o ::before do header */
+  transition: transform var(--transicao);
+}
+
+.nav-logo:hover {
+  transform: scale(1.05);
+}
+
+.nav-logo img {
+  height: 45px;
+  width: auto;
+  transition: height var(--transicao);
+}
+
+#header.compacto .nav-logo img {
+  height: 35px;
+}
+
+/* Lista de links da navegação */
+.nav-lista {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 1;
+}
+
+.nav-link {
+  position: relative;    /* necessário para o ::after (underline animado) */
+  padding: 0.5rem 1rem;
+  font-family: var(--fonte-corpo);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  transition: color var(--transicao);
+}
+
+.nav-link:hover,
+.nav-link.ativo {
+  color: var(--cor-dourado);
+}
+
+/* Underline dourado deslizante — animado com width */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;          /* começa invisível */
+  height: 1px;
+  background: var(--cor-dourado);
+  transform: translateX(-50%);
+  transition: width var(--transicao);
+}
+
+.nav-link:hover::after,
+.nav-link.ativo::after {
+  width: 60%;        /* aparece sob o texto */
+}
+
+/* Botão hambúrguer — visível apenas em mobile */
+.nav-hamburguer {
+  display: none;      /* escondido no desktop */
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  background: none;
+  border: none;
+  z-index: 1;
+}
+
+.nav-hamburguer span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--cor-dourado);
+  border-radius: 2px;
+  transition: transform var(--transicao), opacity var(--transicao);
+}
+
+/* Animação do X quando menu está aberto */
+.nav-hamburguer.aberto span:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+.nav-hamburguer.aberto span:nth-child(2) {
+  opacity: 0;
+}
+.nav-hamburguer.aberto span:nth-child(3) {
+  transform: rotate(-45deg) translate(5px, -5px);
+}
+
+/* ============================================================
+   7. SEÇÃO HERO — Tela inicial fullscreen
+   ============================================================
+*/
+#hero {
+  position: relative;
+  min-height: 100vh;   /* ocupa toda a altura da janela */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;    /* garante que elementos decorativos não causem scroll */
+
+  /* Fundo com gradiente escuro — simula ambiente de restaurante sofisticado */
+  background:
+    radial-gradient(ellipse at 30% 50%, rgba(201, 168, 76, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 20%, rgba(201, 168, 76, 0.05) 0%, transparent 50%),
+    linear-gradient(160deg, #0a0a0a 0%, #1a1208 40%, #0f0f0f 100%);
+
+  /* padding-top compensa o header fixo */
+  padding-top: 80px;
+}
+
+/* Elementos decorativos flutuantes */
+.hero-decoracao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.deco-item {
+  position: absolute;
+  color: var(--cor-dourado);
+  opacity: 0.15;
+  font-size: 1.5rem;
+  animation: flutuar 6s ease-in-out infinite;
+}
+
+/* Cada ícone flutua em ritmo diferente (delay e duração únicos) */
+.deco-1 { top: 15%; left: 8%;  font-size: 1rem;   animation-delay: 0s;    animation-duration: 7s; }
+.deco-2 { top: 25%; right: 10%; font-size: 1.8rem; animation-delay: -2s;   animation-duration: 8s; }
+.deco-3 { bottom: 30%; left: 12%; font-size: 1.2rem; animation-delay: -4s; animation-duration: 6s; }
+.deco-4 { top: 60%; right: 8%; font-size: 1.4rem;  animation-delay: -1s;   animation-duration: 9s; }
+.deco-5 { bottom: 20%; right: 20%; font-size: 0.9rem; animation-delay: -3s; animation-duration: 7.5s; }
+
+/* Linhas decorativas diagonais */
+.deco-linha {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, var(--cor-dourado), transparent);
+  height: 1px;
+  opacity: 0.12;
+}
+
+.deco-linha-1 {
+  width: 400px;
+  top: 35%;
+  left: -100px;
+  transform: rotate(-15deg);
+  animation: brilhar-linha 4s ease-in-out infinite;
+}
+
+.deco-linha-2 {
+  width: 300px;
+  bottom: 30%;
+  right: -50px;
+  transform: rotate(15deg);
+  animation: brilhar-linha 4s ease-in-out infinite;
+  animation-delay: -2s;
+}
+
+/* Conteúdo central do hero */
+.hero-conteudo {
+  position: relative;
+  text-align: center;
+  z-index: 1;
+  max-width: 800px;
+  padding: 0 2rem;
+}
+
+.hero-subtitulo-acima {
+  font-family: var(--fonte-corpo);
+  font-size: 0.85rem;
+  letter-spacing: 0.4rem;
+  text-transform: uppercase;
+  color: var(--cor-dourado);
+  margin-bottom: 1.5rem;
+  opacity: 0; /* começa invisível — animado pelo JS/CSS */
+}
+
+/* Título principal — efeito de reveal com clip-path */
+.hero-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(5rem, 15vw, 11rem); /* clamp(min, ideal, max) — responsivo automaticamente */
+  font-weight: 700;
+  letter-spacing: 0.6rem;
+  line-height: 0.9;
+  color: transparent;
+
+  /* -webkit-background-clip: text faz o gradiente aparecer DENTRO do texto */
+  background: linear-gradient(
+    135deg,
+    var(--cor-dourado-escuro) 0%,
+    var(--cor-dourado) 40%,
+    var(--cor-dourado-claro) 60%,
+    var(--cor-dourado) 80%,
+    var(--cor-dourado-escuro) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  /* Efeito de brilho deslizando no texto */
+  animation: brilho-texto 4s linear infinite;
+
+  /* Começa "cortado" — o clip-path expande para revelar o texto */
+  clip-path: inset(0 100% 0 0); /* inset(top right bottom left) */
+  transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Quando o JS adiciona .visivel, o texto é revelado */
+.hero-titulo.visivel {
+  clip-path: inset(0 0% 0 0);
+}
+
+.hero-descricao {
+  font-size: 1.05rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.8;
+  margin: 2rem auto;
+  max-width: 550px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1s ease 0.6s, transform 1s ease 0.6s;
+}
+
+.hero-descricao.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-botoes {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1s ease 0.9s, transform 1s ease 0.9s;
+}
+
+.hero-botoes.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Indicador de scroll */
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  letter-spacing: 0.2rem;
+  text-transform: uppercase;
+  animation: aparecer-lento 2s ease 2s both;
+}
+
+/* Seta de scroll animada */
+.scroll-seta {
+  width: 20px;
+  height: 20px;
+  border-right: 1.5px solid var(--cor-dourado);
+  border-bottom: 1.5px solid var(--cor-dourado);
+  transform: rotate(45deg);
+  animation: seta-descer 1.5s ease-in-out infinite;
+}
+
+/* ============================================================
+   8. BOTÕES — Estilos reutilizados em várias seções
+   ============================================================
+*/
+.btn-primario,
+.btn-secundario {
+  position: relative;   /* para o efeito ripple (posicionado absolutamente dentro) */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 2.5rem;
+  border-radius: var(--raio-borda-sm);
+  font-family: var(--fonte-corpo);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+  transition: all var(--transicao);
+  overflow: hidden;     /* garante que o ripple não vaze para fora do botão */
+  border: none;
+}
+
+.btn-primario {
+  background: linear-gradient(135deg, var(--cor-dourado-escuro), var(--cor-dourado));
+  color: var(--cor-fundo);
+}
+
+.btn-primario:hover {
+  background: linear-gradient(135deg, var(--cor-dourado), var(--cor-dourado-claro));
+  transform: translateY(-3px);   /* levanta o botão no hover */
+  box-shadow: var(--sombra-dourada);
+}
+
+.btn-secundario {
+  background: transparent;
+  color: var(--cor-dourado);
+  border: 1px solid var(--cor-dourado);
+}
+
+.btn-secundario:hover {
+  background: rgba(201, 168, 76, 0.1);
+  transform: translateY(-3px);
+  box-shadow: 0 0 20px rgba(201, 168, 76, 0.2);
+}
+
+/* Efeito Ripple: círculo que expande do ponto de clique */
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(0);
+  animation: none;     /* ativado pelo JS ao clicar */
+  pointer-events: none;
+}
+
+.btn-ripple.ativo {
+  animation: ripple 0.6s linear;
+}
+
+/* ============================================================
+   9. PADRÃO DE CABEÇALHO DE SEÇÃO
+   ============================================================
+   Reutilizado em todas as seções.
+*/
+.secao-cabecalho {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.secao-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.3rem;
+  text-transform: uppercase;
+  color: var(--cor-dourado);
+  margin-bottom: 1rem;
+}
+
+.secao-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 600;
+  color: var(--cor-texto);
+  margin-bottom: 1.2rem;
+  line-height: 1.2;
+}
+
+/* Linha dourada decorativa abaixo do título */
+.secao-divisor {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cor-dourado), transparent);
+  margin: 0 auto 1.5rem;
+}
+
+.secao-descricao {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+/* ============================================================
+   10. SEÇÃO SOBRE
+   ============================================================
+*/
+.sobre-grid {
+  display: grid;
+  /* 2 colunas: texto (55%) e imagem (45%) */
+  grid-template-columns: 55fr 45fr;
+  gap: 5rem;
+  align-items: center;
+  margin-bottom: 5rem;
+}
+
+.sobre-paragrafo {
+  color: var(--cor-texto-suave);
+  margin-bottom: 1.2rem;
+  line-height: 1.9;
+}
+
+.sobre-paragrafo.destaque {
+  font-family: var(--fonte-titulo);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--cor-texto);
+  border-left: 2px solid var(--cor-dourado);
+  padding-left: 1.5rem;
+}
+
+/* Stats: números impactantes */
+.sobre-stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.stat-numero {
+  font-family: var(--fonte-titulo);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--cor-dourado);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+/* Container da imagem com círculos decorativos */
+.sobre-img-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.sobre-svg {
+  width: 80%;
+  max-width: 280px;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 30px rgba(201, 168, 76, 0.3));
+  animation: flutuar 6s ease-in-out infinite;
+}
+
+/* Círculos decorativos ao redor da imagem — efeito de "aura" */
+.sobre-circulo {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--cor-borda);
+  animation: girar 20s linear infinite;
+}
+
+.sobre-circulo-1 {
+  width: 250px;
+  height: 250px;
+}
+
+.sobre-circulo-2 {
+  width: 350px;
+  height: 350px;
+  animation-direction: reverse; /* gira na direção oposta */
+  animation-duration: 30s;
+  border-style: dashed;
+}
+
+/* Timeline horizontal da história */
+.timeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 3rem 0;
+  gap: 1rem;
+}
+
+/* Linha que conecta os pontos da timeline */
+.timeline-linha {
+  position: absolute;
+  top: calc(3rem + 10px); /* alinha com o centro dos pontos */
+  left: 5%;
+  right: 5%;
+  height: 1px;
+  background: var(--cor-borda);
+  transform-origin: left;
+}
+
+/* Animação da linha crescendo da esquerda para direita */
+.timeline-linha.visivel {
+  animation: linha-crescer 1.5s ease-out forwards;
+}
+
+.timeline-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1;
+  position: relative;
+}
+
+/* Ponto circular na timeline */
+.timeline-ponto {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cor-dourado);
+  border: 3px solid var(--cor-fundo-2);
+  box-shadow: 0 0 0 2px var(--cor-dourado);
+  transition: transform var(--transicao), box-shadow var(--transicao);
+}
+
+.timeline-item:hover .timeline-ponto {
+  transform: scale(1.4);
+  box-shadow: 0 0 0 4px var(--cor-dourado), var(--sombra-dourada);
+}
+
+.timeline-ano {
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+  color: var(--cor-dourado);
+  font-weight: 600;
+}
+
+.timeline-desc {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   11. SEÇÃO CARDÁPIO
+   ============================================================
+*/
+
+/* Botões de filtro de categoria */
+.cardapio-filtros {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 3rem;
+}
+
+.filtro-btn {
+  padding: 0.6rem 1.5rem;
+  border-radius: 50px;        /* pílula — bordas completamente arredondadas */
+  border: 1px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-corpo);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  cursor: none;
+  transition: all var(--transicao);
+}
+
+.filtro-btn:hover,
+.filtro-btn.ativo {
+  background: var(--cor-dourado);
+  border-color: var(--cor-dourado);
+  color: var(--cor-fundo);
+  box-shadow: var(--sombra-dourada);
+}
+
+/* Grade de cards do cardápio */
+.cardapio-grid {
+  display: grid;
+  /* auto-fill: preenche a linha com quantas colunas couberem
+     minmax(280px, 1fr): cada coluna tem no mínimo 280px e no máximo 1 fração igual */
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+/* Card individual de prato */
+.card-prato {
+  background: var(--cor-fundo-3);
+  border-radius: var(--raio-borda);
+  border: 1px solid var(--cor-borda);
+  overflow: hidden;
+  transition: transform var(--transicao-lenta), box-shadow var(--transicao-lenta);
+  position: relative;   /* para o shimmer posicionado absolutamente */
+}
+
+.card-prato::before {
+  /* Efeito shimmer dourado que passa no hover */
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;          /* começa fora à esquerda */
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(201, 168, 76, 0.06),
+    transparent
+  );
+  transition: left 0.8s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.card-prato:hover::before {
+  left: 150%;           /* passa pela frente e sai pela direita */
+}
+
+.card-prato:hover {
+  transform: translateY(-10px);  /* levanta o card */
+  box-shadow: var(--sombra-hover);
+  border-color: rgba(201, 168, 76, 0.5);
+}
+
+/* Área da imagem do card */
+.card-imagem {
+  height: 200px;
+  overflow: hidden;
+  background: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-imagem img,
+.card-imagem svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;    /* preenche o espaço sem distorcer, cortando se necessário */
+  transition: transform 0.6s ease;
+}
+
+.card-imagem-placeholder {
+  background: var(--cor-fundo-2);
+  padding: 1rem;
+}
+
+.card-prato:hover .card-imagem img,
+.card-prato:hover .card-imagem svg {
+  transform: scale(1.05); /* zoom suave na imagem no hover */
+}
+
+/* Conteúdo textual do card */
+.card-conteudo {
+  padding: 1.5rem;
+  position: relative;
+  z-index: 2;           /* sobre o shimmer */
+}
+
+.card-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2rem;
+  text-transform: uppercase;
+  color: var(--cor-dourado);
+  margin-bottom: 0.6rem;
+}
+
+.card-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  margin-bottom: 0.8rem;
+  line-height: 1.3;
+}
+
+.card-descricao {
+  font-size: 0.88rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.7;
+  margin-bottom: 1.2rem;
+}
+
+.card-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.card-preco {
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--cor-dourado);
+}
+
+.card-detalhe {
+  font-size: 0.78rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Card oculto pelo filtro */
+.card-prato.oculto {
+  display: none;
+}
+
+/* ============================================================
+   12. SEÇÃO LOCALIZAÇÃO
+   ============================================================
+*/
+.localizacao-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+/* Mapa placeholder estilizado */
+.mapa-container {
+  position: sticky;   /* "gruda" enquanto o conteúdo da direita rola */
+  top: 100px;
+}
+
+.mapa-placeholder {
+  background: var(--cor-fundo-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-borda);
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+
+  /* Grade decorativa de mapa */
+  background-image:
+    linear-gradient(rgba(201, 168, 76, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 168, 76, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.mapa-conteudo {
+  text-align: center;
+  z-index: 1;
+}
+
+/* Pin de localização animado */
+.mapa-pin {
+  width: 30px;
+  height: 30px;
+  background: var(--cor-dourado);
+  border-radius: 50% 50% 50% 0;  /* forma de gota */
+  transform: rotate(-45deg);
+  margin: 0 auto 1.5rem;
+  animation: pulsar 2s ease-in-out infinite;
+  box-shadow: var(--sombra-dourada);
+}
+
+.mapa-texto {
+  color: var(--cor-texto-suave);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.mapa-link {
+  color: var(--cor-dourado);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  transition: color var(--transicao);
+}
+
+.mapa-link:hover {
+  color: var(--cor-dourado-claro);
+}
+
+/* Blocos de informação */
+.info-bloco {
+  display: flex;
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.info-bloco:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.info-icone {
+  font-size: 1.5rem;
+  flex-shrink: 0;  /* não diminui mesmo que o texto precise de mais espaço */
+}
+
+.info-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  color: var(--cor-dourado);
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+
+.info-texto address,
+.info-texto p {
+  color: var(--cor-texto-suave);
+  font-style: normal;
+  line-height: 1.8;
+}
+
+.info-link {
+  display: block;
+  color: var(--cor-texto-suave);
+  transition: color var(--transicao);
+  font-size: 0.95rem;
+}
+
+.info-link:hover {
+  color: var(--cor-dourado);
+}
+
+/* Lista de horários */
+.horario-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.horario-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.horario-dia {
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+.horario-horas {
+  color: var(--cor-dourado);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.horario-status.fechado {
+  color: #886644;
+  font-style: italic;
+}
+
+/* ============================================================
+   13. SEÇÃO CONTATO
+   ============================================================
+*/
+.contato-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 5rem;
+  align-items: start;
+}
+
+/* Formulário */
+.form-contato {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Campo honeypot — DEVE ficar invisível para humanos */
+.campo-honeypot {
+  position: absolute;  /* remove do fluxo visual */
+  left: -9999px;       /* empurra para fora da tela */
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Grupo de campo (label + input + borda animada + erro) */
+.campo-grupo {
+  position: relative;
+}
+
+/* Input e textarea compartilham o mesmo estilo */
+.campo-input {
+  width: 100%;
+  padding: 1.2rem 1rem 0.6rem;
+  background: var(--cor-fundo-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-borda-sm);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  font-size: 0.95rem;
+  font-weight: 300;
+  transition: border-color var(--transicao), background var(--transicao);
+  outline: none;      /* removemos o outline padrão para usar nossa borda customizada */
+  cursor: none;
+}
+
+.campo-input:focus {
+  border-color: rgba(201, 168, 76, 0.6);
+  background: rgba(201, 168, 76, 0.03);
+}
+
+/* Erro de validação — borda vermelha */
+.campo-input.invalido {
+  border-color: rgba(220, 60, 60, 0.7);
+}
+
+.campo-textarea {
+  resize: vertical;    /* só permite redimensionar verticalmente */
+  min-height: 120px;
+  padding-top: 1.5rem;
+}
+
+/*
+  FLOAT LABEL (Label Flutuante):
+  O label começa dentro do input e "sobe" quando o campo tem foco ou valor.
+  Isso economiza espaço e dá aparência moderna.
+
+  Funciona com:
+  - placeholder=" " (espaço) no input — truque para detectar se está vazio com CSS
+  - CSS :not(:placeholder-shown) — aplica quando o placeholder NÃO está sendo mostrado (= tem valor)
+*/
+.campo-label {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  pointer-events: none;
+  transition: top var(--transicao), font-size var(--transicao), color var(--transicao), transform var(--transicao);
+}
+
+/* Label sobe quando o input tem foco ou valor */
+.campo-input:focus + .campo-label,
+.campo-input:not(:placeholder-shown) + .campo-label {
+  top: 0.5rem;
+  transform: translateY(0);
+  font-size: 0.7rem;
+  color: var(--cor-dourado);
+  letter-spacing: 0.08rem;
+}
+
+/* Ajuste para textarea (label começa mais acima) */
+.campo-textarea + .campo-label {
+  top: 1.3rem;
+  transform: none;
+}
+
+.campo-textarea:focus + .campo-label,
+.campo-textarea:not(:placeholder-shown) + .campo-label {
+  top: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--cor-dourado);
+}
+
+/* Label do campo de data (sempre flutuado pois tem valor padrão) */
+.campo-label-data {
+  top: 0.5rem;
+  transform: none;
+  font-size: 0.7rem;
+  color: var(--cor-texto-suave);
+}
+
+.campo-data {
+  padding-top: 1.5rem;
+  color-scheme: dark;  /* faz o seletor de data usar tema escuro */
+}
+
+/* Mensagem de erro */
+.campo-erro {
+  display: block;
+  font-size: 0.78rem;
+  color: #e05555;
+  margin-top: 0.4rem;
+  min-height: 1.2em;  /* reserva espaço para não "pular" o layout ao aparecer */
+}
+
+/* Contador de caracteres */
+.campo-contador {
+  display: block;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--cor-texto-suave);
+  margin-top: 0.3rem;
+}
+
+/* Botão de enviar */
+.btn-enviar {
+  align-self: flex-start;  /* não estica até a borda do formulário */
+  margin-top: 0.5rem;
+}
+
+/* Coluna de informações de contato */
+.contato-info {
+  padding-top: 1rem;
+}
+
+.contato-info-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  color: var(--cor-texto);
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+/* Redes sociais */
+.redes-sociais {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.rede-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  transition: color var(--transicao), transform var(--transicao);
+  padding: 0.8rem;
+  border-radius: var(--raio-borda-sm);
+  border: 1px solid transparent;
+}
+
+.rede-link:hover {
+  color: var(--cor-dourado);
+  transform: translateX(8px);  /* desliza para a direita no hover */
+  border-color: var(--cor-borda);
+  background: rgba(201, 168, 76, 0.05);
+}
+
+.rede-icone {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* Citação do chef */
+.contato-quote {
+  background: var(--cor-fundo-3);
+  border: 1px solid var(--cor-borda);
+  border-left: 3px solid var(--cor-dourado);
+  border-radius: var(--raio-borda-sm);
+  padding: 1.5rem;
+  font-style: italic;
+}
+
+.contato-quote p {
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-titulo);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  margin-bottom: 0.8rem;
+}
+
+.contato-quote footer {
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--cor-dourado);
+  font-family: var(--fonte-corpo);
+  letter-spacing: 0.1rem;
+}
+
+/* ============================================================
+   14. TOAST NOTIFICATIONS
+   ============================================================
+*/
+#toasts {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 8000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  pointer-events: none;
+}
+
+/* O JS cria elementos .toast dinamicamente */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem 1.5rem;
+  border-radius: var(--raio-borda-sm);
+  background: var(--cor-fundo-3);
+  border: 1px solid var(--cor-borda);
+  box-shadow: var(--sombra-card);
+  font-size: 0.9rem;
+  color: var(--cor-texto);
+  max-width: 320px;
+  pointer-events: all;
+  animation: toast-entrar 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.toast.saindo {
+  animation: toast-sair 0.3s ease forwards;
+}
+
+/* Variações de tipo */
+.toast.sucesso { border-color: rgba(80, 200, 100, 0.4); }
+.toast.sucesso .toast-icone { color: #50c864; }
+.toast.erro { border-color: rgba(220, 60, 60, 0.4); }
+.toast.erro .toast-icone { color: #dc3c3c; }
+.toast.aviso { border-color: rgba(201, 168, 76, 0.4); }
+.toast.aviso .toast-icone { color: var(--cor-dourado); }
+
+.toast-icone {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   15. BOTÃO VOLTAR AO TOPO
+   ============================================================
+*/
+#btn-topo {
+  position: fixed;
+  bottom: 2rem;
+  left: 2rem;           /* lado esquerdo — toasts ficam à direita */
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cor-fundo-3);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-dourado);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  z-index: 7000;
+  transition: all var(--transicao);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* O atributo hidden é removido pelo JS — então só animamos quando visível */
+#btn-topo:not([hidden]) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#btn-topo:hover {
+  background: var(--cor-dourado);
+  color: var(--cor-fundo);
+  box-shadow: var(--sombra-dourada);
+  transform: translateY(-4px);
+}
+
+#btn-topo svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ============================================================
+   16. BANNER LGPD
+   ============================================================
+*/
+#banner-lgpd {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 6000;
+  background: rgba(17, 17, 17, 0.98);
+  border-top: 1px solid var(--cor-borda);
+  backdrop-filter: blur(10px);
+  animation: slide-up 0.5s ease forwards;
+}
+
+.lgpd-conteudo {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.2rem 3rem;
+  max-width: var(--largura-max);
+  margin: 0 auto;
+}
+
+.lgpd-icone {
+  width: 28px;
+  height: 28px;
+  color: var(--cor-dourado);
+  flex-shrink: 0;
+}
+
+.lgpd-texto {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.lgpd-link {
+  color: var(--cor-dourado);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lgpd-botoes {
+  display: flex;
+  gap: 0.8rem;
+  flex-shrink: 0;
+}
+
+.btn-lgpd {
+  padding: 0.5rem 1.2rem;
+  border-radius: var(--raio-borda-sm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08rem;
+  cursor: none;
+  transition: all var(--transicao-rapida);
+  border: none;
+}
+
+.btn-recusar {
+  background: transparent;
+  color: var(--cor-texto-suave);
+  border: 1px solid var(--cor-borda);
+}
+
+.btn-recusar:hover { color: var(--cor-texto); border-color: var(--cor-texto-suave); }
+
+.btn-aceitar {
+  background: var(--cor-dourado);
+  color: var(--cor-fundo);
+}
+
+.btn-aceitar:hover { background: var(--cor-dourado-claro); }
+
+/* ============================================================
+   17. FOOTER
+   ============================================================
+*/
+#footer {
+  background: #0a0a0a;
+  border-top: 1px solid var(--cor-borda);
+  padding: 4rem 0 2rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 4rem;
+  margin-bottom: 3rem;
+}
+
+.footer-logo {
+  margin-bottom: 1rem;
+}
+
+.footer-missao {
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  line-height: 1.8;
+  max-width: 280px;
+}
+
+.footer-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  color: var(--cor-dourado);
+  margin-bottom: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.05rem;
+}
+
+.footer-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.footer-link {
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  transition: color var(--transicao), transform var(--transicao);
+  display: inline-block;
+}
+
+.footer-link:hover {
+  color: var(--cor-dourado);
+  transform: translateX(4px);
+}
+
+.footer-endereco {
+  font-style: normal;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  line-height: 2;
+}
+
+.footer-divisor {
+  height: 1px;
+  background: var(--cor-borda);
+  margin-bottom: 1.5rem;
+}
+
+.footer-rodape {
+  text-align: center;
+}
+
+.footer-copy {
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+  letter-spacing: 0.05rem;
+}
+
+/* ============================================================
+   18. ANIMAÇÕES GLOBAIS — Intersection Observer
+   ============================================================
+   Elementos com data-animar começam ocultos e ficam visíveis
+   quando entram na viewport (detectado pelo JS com IntersectionObserver).
+*/
+
+/* Estado inicial: invisível */
+[data-animar] {
+  opacity: 0;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* Estado final: visível (classe adicionada pelo JS) */
+[data-animar].visivel {
+  opacity: 1;
+  transform: none !important;  /* sobrescreve qualquer transform inicial */
+}
+
+/* Variações de direção de entrada */
+[data-animar="aparecer"]    { transform: translateY(30px); }
+[data-animar="aparecer-baixo"] { transform: translateY(30px); transition-delay: 0.2s; }
+[data-animar="esquerda"]    { transform: translateX(-50px); }
+[data-animar="direita"]     { transform: translateX(50px); }
+[data-animar="revelar"]     { /* controlado separadamente para clip-path */ }
+
+/* Cards com stagger (cada card aparece com um delay diferente) */
+[data-animar="card"] {
+  transform: translateY(40px);
+  transition: opacity 0.6s ease, transform 0.6s ease, box-shadow var(--transicao-lenta), border-color var(--transicao-lenta);
+}
+
+/* Delays staggered para cards (definidos via JavaScript com style.transitionDelay) */
+
+/* ============================================================
+   19. KEYFRAMES — Definições de animações
+   ============================================================
+   @keyframes define os "quadros-chave" de uma animação.
+   É como a animação evolui do início (0%) ao fim (100%).
+   animation: nome duração timing-function delay iteração;
+*/
+
+/* Flutuação suave (cima e baixo) */
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-15px); }
+}
+
+/* Pulsação de escala */
+@keyframes pulsar {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.08); opacity: 0.8; }
+}
+
+/* Brilho deslizando no texto do título */
+@keyframes brilho-texto {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+/* Seta de scroll descendo */
+@keyframes seta-descer {
+  0%, 100% { transform: rotate(45deg) translate(0, 0); opacity: 1; }
+  50%       { transform: rotate(45deg) translate(5px, 5px); opacity: 0.5; }
+}
+
+/* Fade-in com delay */
+@keyframes aparecer-lento {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Brilho de linha decorativa */
+@keyframes brilhar-linha {
+  0%, 100% { opacity: 0.08; }
+  50%       { opacity: 0.25; }
+}
+
+/* Linha da timeline crescendo */
+@keyframes linha-crescer {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Giro lento (círculos decorativos) */
+@keyframes girar {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Ripple: círculo que expande e some */
+@keyframes ripple {
+  0%   { width: 0; height: 0; opacity: 0.5; transform: translate(-50%, -50%) scale(0); }
+  100% { width: 300px; height: 300px; opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Toast aparecendo (vem da direita) */
+@keyframes toast-entrar {
+  from { opacity: 0; transform: translateX(100px) scale(0.9); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* Toast saindo (vai para a direita) */
+@keyframes toast-sair {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(100px); }
+}
+
+/* Barra de carregamento enchendo */
+@keyframes encher-barra {
+  0%   { width: 0%; }
+  60%  { width: 75%; }
+  90%  { width: 90%; }
+  100% { width: 100%; }
+}
+
+/* Slide-up do banner LGPD */
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+/* ============================================================
+   20. RESPONSIVIDADE — Mobile e Tablet
+   ============================================================
+   @media queries aplicam estilos apenas quando a condição é verdadeira.
+   max-width: 768px = telas menores que 768px (tablet/mobile).
+   Abordagem: "desktop-first" (estilizamos desktop e ajustamos para menor).
+*/
+
+/* TABLET (até 1024px) */
+@media (max-width: 1024px) {
+  .sobre-grid {
+    grid-template-columns: 1fr;  /* 1 coluna: texto em cima, imagem embaixo */
+    gap: 3rem;
+  }
+
+  .sobre-imagem {
+    order: -1;  /* coloca a imagem antes do texto */
+  }
+
+  .sobre-circulo-2 {
+    width: 250px;
+    height: 250px;
+  }
+
+  .contato-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+
+/* MOBILE (até 768px) */
+@media (max-width: 768px) {
+
+  :root {
+    --espacamento: 3rem;
+  }
+
+  /* Header: esconde nav e mostra hambúrguer */
+  #header {
+    padding: 1rem 1.5rem;
+  }
+
+  #header.compacto {
+    padding: 0.7rem 1.5rem;
+  }
+
+  .nav-lista {
+    /* Menu mobile: dropdown que aparece ao clicar no hambúrguer */
+    position: fixed;
+    top: 0;
+    right: -100%;       /* começa fora da tela à direita */
+    width: min(320px, 85vw);
+    height: 100vh;
+    background: rgba(10, 10, 10, 0.98);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+    border-left: 1px solid var(--cor-borda);
+    backdrop-filter: blur(20px);
+    padding: 2rem;
+  }
+
+  .nav-lista.aberta {
+    right: 0;           /* desliza para dentro */
+  }
+
+  .nav-link {
+    font-size: 1.1rem;
+    padding: 0.8rem 2rem;
+  }
+
+  .nav-hamburguer {
+    display: flex;
+  }
+
+  /* Cursor: desabilitado em mobile (touch não tem cursor) */
+  body {
+    cursor: auto;       /* restaura cursor padrão */
+  }
+
+  #cursor {
+    display: none;
+  }
+
+  a, button, input, textarea, select {
+    cursor: auto;
+  }
+
+  /* Hero */
+  .hero-botoes {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Sobre */
+  .sobre-stats {
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* Timeline */
+  .timeline {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem 1rem;
+  }
+
+  .timeline-linha {
+    display: none;  /* esconde a linha horizontal em mobile */
+  }
+
+  .timeline-item {
+    flex-direction: row;
+    text-align: left;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--cor-fundo-3);
+    border-radius: var(--raio-borda-sm);
+    border: 1px solid var(--cor-borda);
+  }
+
+  .timeline-ponto {
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+  }
+
+  /* Cardápio: 1 coluna */
+  .cardapio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cardapio-filtros {
+    gap: 0.5rem;
+  }
+
+  .filtro-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+  }
+
+  /* Localização: 1 coluna */
+  .localizacao-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .mapa-container {
+    position: static;  /* remove sticky em mobile */
+  }
+
+  .mapa-placeholder {
+    height: 280px;
+  }
+
+  /* Banner LGPD */
+  .lgpd-conteudo {
+    flex-direction: column;
+    padding: 1.2rem;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  /* Footer: 1 coluna */
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  /* Toasts e botão topo */
+  #toasts {
+    bottom: 1rem;
+    right: 1rem;
+    left: 1rem;
+  }
+
+  .toast {
+    max-width: 100%;
+  }
+
+  #btn-topo {
+    left: auto;
+    right: 1rem;
+    bottom: 1rem;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* MOBILE PEQUENO (até 480px) */
+@media (max-width: 480px) {
+  .container {
+    padding: 0 1.2rem;
+  }
+
+  .hero-titulo {
+    font-size: clamp(4rem, 20vw, 6rem);
+    letter-spacing: 0.3rem;
+  }
+
+  .sobre-stats {
+    justify-content: center;
+  }
+}
+
+/* ============================================================
+   21. ACESSIBILIDADE — prefers-reduced-motion
+   ============================================================
+   Alguns usuários têm distúrbios vestibulares ou epilepsia fotossensível.
+   Animações intensas podem causar desconforto ou crises.
+   Este bloco desabilita animações quando o usuário configurou
+   "Reduzir Movimento" no sistema operacional.
+   Isso é uma responsabilidade ética e também uma boa prática de UX.
+*/
+@media (prefers-reduced-motion: reduce) {
+  /* Desabilita todas as animações e transições */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Mantém elementos visíveis (sem as animações de entrada) */
+  [data-animar],
+  .hero-titulo,
+  .hero-descricao,
+  .hero-botoes,
+  .hero-subtitulo-acima {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  /* Desabilita parallax e elementos flutuantes */
+  .sobre-svg,
+  .deco-item,
+  .deco-linha,
+  .sobre-circulo {
+    animation: none !important;
+  }
+}
+
+/* Estilos de foco visível (acessibilidade para navegação por teclado) */
+:focus-visible {
+  outline: 2px solid var(--cor-dourado);
+  outline-offset: 3px;
+  border-radius: 2px;
+}

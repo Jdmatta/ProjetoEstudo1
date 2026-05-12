@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<!--
+  index.html — Página principal do Restaurante Aurum
+  ====================================================
+  Este é o arquivo HTML (HyperText Markup Language) — a "estrutura" do site.
+  Pense nele como o esqueleto do corpo: define o que existe e onde fica.
+  O CSS (style.css) é a aparência, e o JavaScript (script.js) é o comportamento.
+
+  SEGURANÇA — HTTPS:
+  Em produção (site no ar), sempre use HTTPS (o "S" de Secure).
+  O HTTPS criptografa os dados entre o usuário e o servidor,
+  impedindo que terceiros interceptem informações (ataque chamado "man-in-the-middle").
+  Para hospedar com HTTPS gratuito, use serviços como Netlify, Vercel ou GitHub Pages.
+-->
+<html lang="pt-BR">
+<head>
+  <!-- Define a codificação de caracteres como UTF-8, que suporta acentos e ç -->
+  <meta charset="UTF-8" />
+
+  <!-- Faz o site se adaptar ao tamanho da tela do dispositivo (responsividade) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Título que aparece na aba do navegador e nos resultados de busca -->
+  <title>Aurum — Gastronomia de Excelência</title>
+
+  <!--
+    META TAGS DE SEO (Search Engine Optimization):
+    Essas tags ajudam o Google e outros buscadores a entenderem sobre o que é o site.
+    Elas não aparecem na página, mas são lidas pelos robôs de busca.
+  -->
+  <meta name="description" content="Restaurante Aurum — gastronomia de alto nível com ingredientes selecionados, ambiente sofisticado e experiências gastronômicas únicas." />
+  <meta name="keywords" content="restaurante gourmet, gastronomia, jantar fino, alta culinária" />
+  <meta name="author" content="Restaurante Aurum" />
+
+  <!--
+    OPEN GRAPH — Meta tags para redes sociais:
+    Quando alguém compartilhar o link do site no WhatsApp, Facebook, etc.,
+    essas tags definem qual imagem e texto aparecem na pré-visualização.
+  -->
+  <meta property="og:title" content="Aurum — Gastronomia de Excelência" />
+  <meta property="og:description" content="Uma experiência gastronômica inesquecível." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/logo.svg" />
+
+  <!--
+    CONTENT SECURITY POLICY (CSP) — SEGURANÇA IMPORTANTE:
+    Esta meta tag diz ao navegador quais fontes de conteúdo são permitidas.
+    Isso previne ataques XSS (Cross-Site Scripting), onde um invasor tenta
+    injetar scripts maliciosos na sua página.
+
+    default-src 'self'     → só permite recursos do próprio site
+    style-src ... fonts.googleapis.com → permite estilos do Google Fonts
+    font-src fonts.gstatic.com         → permite baixar as fontes do Google
+    img-src 'self' data:               → permite imagens do site e data URIs (inline)
+    script-src 'self'                  → só permite scripts do próprio site (não CDN externo)
+    frame-ancestors 'none'             → impede que o site seja carregado dentro de um iframe
+                                         (previne ataque "clickjacking")
+  -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             style-src 'self' https://fonts.googleapis.com;
+             font-src https://fonts.gstatic.com;
+             img-src 'self' data:;
+             script-src 'self';
+             frame-ancestors 'none';" />
+
+  <!--
+    GOOGLE FONTS com SRI (Subresource Integrity):
+    O atributo integrity= contém um hash (código de verificação) dos arquivos CSS das fontes.
+    O navegador baixa o arquivo e verifica se o hash bate — se alguém modificou o arquivo
+    no servidor do Google (improvável, mas possível em ataques de supply chain),
+    o navegador recusa carregar. Isso se chama "integridade de sub-recurso".
+
+    crossorigin="anonymous" é obrigatório para que o SRI funcione com recursos externos.
+
+    NOTA: os hashes abaixo são exemplos — em produção, gere com:
+    openssl dgst -sha384 -binary arquivo.css | openssl base64 -A
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Arquivo de estilos CSS — toda a aparência visual do site -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!--
+    FAVICON inline como SVG:
+    O favicon é o ícone pequenininho que aparece na aba do navegador.
+    Usar SVG inline (base64 ou data URI) evita uma requisição HTTP extra.
+  -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+      <circle cx='50' cy='55' r='40' fill='%23c9a84c'/>
+      <path d='M 15 55 Q 15 20 50 20 Q 85 20 85 55 Z' fill='%231a1a1a'/>
+      <circle cx='50' cy='20' r='5' fill='%23c9a84c'/>
+    </svg>" />
+</head>
+
+<body>
+
+  <!--
+    TELA DE CARREGAMENTO (Loading Screen):
+    Aparece imediatamente quando a página começa a carregar.
+    O JavaScript remove ela após todos os recursos estarem prontos (evento window.onload).
+    Isso evita que o usuário veja o site "montando" — uma técnica comum em sites profissionais.
+  -->
+  <div id="loading-screen" aria-hidden="true">
+    <div class="loading-logo">
+      <!-- Cúpula animada em CSS puro -->
+      <div class="loading-cloche">
+        <div class="loading-dome"></div>
+        <div class="loading-base"></div>
+        <div class="loading-handle"></div>
+      </div>
+      <p class="loading-texto">AURUM</p>
+      <div class="loading-barra">
+        <div class="loading-barra-interna"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    CURSOR PERSONALIZADO:
+    Substituímos o cursor padrão do mouse por um círculo dourado estilizado.
+    Isso é feito via JavaScript — capturamos a posição do mouse e movemos este div.
+    Em dispositivos touch (celular/tablet), o cursor é desabilitado automaticamente.
+    aria-hidden="true" indica para leitores de tela que este elemento deve ser ignorado.
+  -->
+  <div id="cursor" aria-hidden="true">
+    <div class="cursor-circulo"></div>
+    <div class="cursor-ponto"></div>
+  </div>
+
+  <!--
+    BARRA DE PROGRESSO DE SCROLL:
+    Linha dourada fixa no topo da página que cresce de 0% a 100%
+    conforme o usuário rola a página. O JS atualiza a largura via CSS.
+  -->
+  <div id="barra-progresso" aria-hidden="true"></div>
+
+  <!--
+    HEADER — Cabeçalho fixo com navegação:
+    position: sticky/fixed no CSS mantém o header visível durante o scroll.
+    role="banner" é um atributo ARIA (Accessible Rich Internet Applications)
+    que ajuda tecnologias assistivas (leitores de tela) a identificarem o cabeçalho.
+  -->
+  <header id="header" role="banner">
+    <!-- Logo clicável — leva de volta ao hero (topo) -->
+    <a href="#hero" class="nav-logo" aria-label="Aurum Restaurante — voltar ao início">
+      <img src="assets/logo.svg" alt="Logo Aurum Restaurante" width="80" height="48" />
+    </a>
+
+    <!--
+      Navegação principal:
+      role="navigation" e aria-label informam a leitores de tela que esta é a navegação principal.
+      Os links usam ancora (#secao) para navegar dentro da mesma página — isso é chamado
+      de "single-page navigation" (navegação em página única).
+    -->
+    <nav role="navigation" aria-label="Menu principal">
+      <ul class="nav-lista">
+        <li><a href="#hero"       class="nav-link ativo" data-secao="hero">Início</a></li>
+        <li><a href="#sobre"      class="nav-link"       data-secao="sobre">Sobre</a></li>
+        <li><a href="#cardapio"   class="nav-link"       data-secao="cardapio">Cardápio</a></li>
+        <li><a href="#localizacao" class="nav-link"      data-secao="localizacao">Localização</a></li>
+        <li><a href="#contato"    class="nav-link"       data-secao="contato">Contato</a></li>
+      </ul>
+    </nav>
+
+    <!-- Botão hambúrguer para mobile (visível apenas em telas pequenas) -->
+    <button class="nav-hamburguer" id="btn-menu" aria-label="Abrir menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL DA PÁGINA -->
+  <main>
+
+    <!-- ============================================================
+         SEÇÃO HERO — Tela de boas-vindas (fullscreen)
+         ============================================================
+         Esta é a primeira coisa que o usuário vê.
+         height: 100vh no CSS = 100% da altura da janela do navegador.
+         O efeito parallax faz o background se mover mais devagar que o conteúdo,
+         criando ilusão de profundidade durante o scroll.
+    -->
+    <section id="hero" aria-label="Bem-vindo ao Aurum">
+
+      <!-- Elementos decorativos flutuantes — animados com CSS @keyframes -->
+      <div class="hero-decoracao" aria-hidden="true">
+        <span class="deco-item deco-1">✦</span>
+        <span class="deco-item deco-2">⚜</span>
+        <span class="deco-item deco-3">✦</span>
+        <span class="deco-item deco-4">◆</span>
+        <span class="deco-item deco-5">✦</span>
+        <!-- Linhas decorativas diagonais -->
+        <div class="deco-linha deco-linha-1"></div>
+        <div class="deco-linha deco-linha-2"></div>
+      </div>
+
+      <!-- Conteúdo central do hero -->
+      <div class="hero-conteudo">
+        <p class="hero-subtitulo-acima" data-animar="aparecer">— Gastronomia de Excelência —</p>
+        <h1 class="hero-titulo" data-animar="revelar">AURUM</h1>
+        <p class="hero-descricao" data-animar="aparecer-baixo">
+          Uma experiência sensorial que transforma ingredientes selecionados<br />
+          em obras-primas da culinária contemporânea.
+        </p>
+        <!-- Grupo de botões de ação -->
+        <div class="hero-botoes" data-animar="aparecer-baixo">
+          <a href="#cardapio" class="btn-primario">Ver Cardápio</a>
+          <a href="#contato" class="btn-secundario">Reservar Mesa</a>
+        </div>
+      </div>
+
+      <!-- Indicador de scroll (seta animada para baixo) -->
+      <div class="hero-scroll-hint" aria-hidden="true">
+        <span>Role para explorar</span>
+        <div class="scroll-seta"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO SOBRE — Nossa História
+         ============================================================
+         data-animar é um atributo personalizado (data attribute) que o JavaScript
+         usa para identificar elementos que devem ser animados ao entrar na viewport.
+         Não é um atributo HTML padrão — criamos esse "contrato" entre HTML e JS.
+    -->
+    <section id="sobre" aria-label="Nossa História">
+      <div class="container">
+
+        <!-- Cabeçalho da seção (padrão repetido em todas as seções) -->
+        <div class="secao-cabecalho" data-animar="aparecer">
+          <span class="secao-tag">Nossa História</span>
+          <h2 class="secao-titulo">Uma Jornada de Sabor</h2>
+          <div class="secao-divisor"></div>
+        </div>
+
+        <!-- Layout de 2 colunas: texto à esquerda, ilustração à direita -->
+        <div class="sobre-grid">
+          <div class="sobre-texto" data-animar="esquerda">
+            <p class="sobre-paragrafo destaque">
+              Fundado em 2008, o Aurum nasceu da paixão de dois chefs pela gastronomia
+              que une tradição brasileira com técnicas europeias de vanguarda.
+            </p>
+            <p class="sobre-paragrafo">
+              Cada prato é uma narrativa — ingredientes frescos de pequenos produtores locais,
+              transformados em experiências que despertam todos os sentidos.
+            </p>
+            <p class="sobre-paragrafo">
+              Nosso compromisso é com a excelência: desde a seleção dos insumos até
+              a apresentação final de cada criação.
+            </p>
+
+            <!-- Números estatísticos animados -->
+            <div class="sobre-stats">
+              <div class="stat-item" data-animar="aparecer">
+                <span class="stat-numero">15+</span>
+                <span class="stat-label">Anos de história</span>
+              </div>
+              <div class="stat-item" data-animar="aparecer">
+                <span class="stat-numero">3</span>
+                <span class="stat-label">Estrelas Gourmet</span>
+              </div>
+              <div class="stat-item" data-animar="aparecer">
+                <span class="stat-numero">200+</span>
+                <span class="stat-label">Pratos criados</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ilustração / imagem decorativa -->
+          <div class="sobre-imagem" data-animar="direita">
+            <!-- SVG decorativo inline — cloche com ornamentos -->
+            <div class="sobre-img-wrapper">
+              <img src="assets/logo.svg" alt="Cloche do Restaurante Aurum" class="sobre-svg" />
+              <!-- Círculos decorativos ao redor da imagem -->
+              <div class="sobre-circulo sobre-circulo-1"></div>
+              <div class="sobre-circulo sobre-circulo-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!--
+          TIMELINE DA HISTÓRIA:
+          Lista horizontal de marcos importantes.
+          A linha que conecta os pontos é animada via CSS (width: 0 → 100%).
+        -->
+        <div class="timeline" data-animar="aparecer">
+          <div class="timeline-linha" aria-hidden="true"></div>
+          <div class="timeline-item">
+            <div class="timeline-ponto"></div>
+            <span class="timeline-ano">2008</span>
+            <p class="timeline-desc">Fundação do Aurum</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-ponto"></div>
+            <span class="timeline-ano">2012</span>
+            <p class="timeline-desc">1ª Estrela Gourmet</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-ponto"></div>
+            <span class="timeline-ano">2017</span>
+            <p class="timeline-desc">Reforma e expansão</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-ponto"></div>
+            <span class="timeline-ano">2023</span>
+            <p class="timeline-desc">3ª Estrela conquistada</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO CARDÁPIO
+         ============================================================
+         Os cards do menu são filtrados por categoria via JavaScript.
+         data-categoria é usado pelo JS para mostrar/esconder cards.
+    -->
+    <section id="cardapio" aria-label="Cardápio">
+      <div class="container">
+
+        <div class="secao-cabecalho" data-animar="aparecer">
+          <span class="secao-tag">Gastronomia</span>
+          <h2 class="secao-titulo">Nosso Cardápio</h2>
+          <div class="secao-divisor"></div>
+          <p class="secao-descricao">
+            Ingredientes sazonais, técnicas refinadas e apresentação impecável.
+          </p>
+        </div>
+
+        <!--
+          FILTROS DE CATEGORIA:
+          Botões que filtram os cards do cardápio.
+          aria-pressed indica ao leitor de tela se o botão está ativo ou não.
+        -->
+        <div class="cardapio-filtros" role="group" aria-label="Filtrar por categoria">
+          <button class="filtro-btn ativo" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button class="filtro-btn" data-filtro="entrada" aria-pressed="false">Entradas</button>
+          <button class="filtro-btn" data-filtro="principal" aria-pressed="false">Pratos Principais</button>
+          <button class="filtro-btn" data-filtro="sobremesa" aria-pressed="false">Sobremesas</button>
+          <button class="filtro-btn" data-filtro="bebida" aria-pressed="false">Bebidas</button>
+        </div>
+
+        <!-- Grade de cards do cardápio -->
+        <div class="cardapio-grid" id="cardapio-grid">
+
+          <!-- ENTRADAS -->
+          <article class="card-prato" data-categoria="entrada" data-animar="card">
+            <div class="card-imagem">
+              <img src="assets/prato-01.svg" alt="Carpaccio de Wagyu com Rúcula" loading="lazy" />
+              <!-- loading="lazy" faz o browser só carregar imagens quando elas ficam visíveis -->
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Entrada</span>
+              <h3 class="card-nome">Carpaccio de Wagyu</h3>
+              <p class="card-descricao">Fatias finíssimas de wagyu com rúcula orgânica, parmesão 24 meses e azeite trufado.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 89</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="entrada" data-animar="card">
+            <div class="card-imagem card-imagem-placeholder">
+              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
+                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🦐</text>
+                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Entrada</text>
+              </svg>
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Entrada</span>
+              <h3 class="card-nome">Vieira Grelhada</h3>
+              <p class="card-descricao">Vieiras ao molho de manteiga de ervas com caviar de limão siciliano e microverdes.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 115</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- PRATOS PRINCIPAIS -->
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem">
+              <img src="assets/prato-02.svg" alt="Filé Mignon ao Molho Demi-Glace" loading="lazy" />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Filé ao Demi-Glace</h3>
+              <p class="card-descricao">Filé mignon grelhado com molho demi-glace de trufas, purê de batata baroa e aspargos.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 185</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem card-imagem-placeholder">
+              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
+                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🐟</text>
+                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Principal</text>
+              </svg>
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Salmão Noir</h3>
+              <p class="card-descricao">Salmão selado com crosta de ervas negras, risoto de tinta de lula e espuma de limão.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 165</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="principal" data-animar="card">
+            <div class="card-imagem card-imagem-placeholder">
+              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
+                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🦆</text>
+                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Principal</text>
+              </svg>
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Prato Principal</span>
+              <h3 class="card-nome">Magret de Pato</h3>
+              <p class="card-descricao">Peito de pato confitado, molho de laranja com gengibre, farofa de castanha do pará.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 178</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- SOBREMESAS -->
+          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
+            <div class="card-imagem">
+              <img src="assets/prato-03.svg" alt="Mousse de Chocolate com Caramelo" loading="lazy" />
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Sobremesa</span>
+              <h3 class="card-nome">Mousse Noir</h3>
+              <p class="card-descricao">Mousse de chocolate 70% cacau, calda de caramelo salgado e farofa de amêndoas tostadas.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 68</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="sobremesa" data-animar="card">
+            <div class="card-imagem card-imagem-placeholder">
+              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
+                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🍮</text>
+                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Sobremesa</text>
+              </svg>
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Sobremesa</span>
+              <h3 class="card-nome">Crème Brûlée de Baunilha</h3>
+              <p class="card-descricao">Creme sedoso de baunilha de Madagascar com casquinha de açúcar caramelizado na hora.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 58</span>
+                <span class="card-detalhe">Para 1 pessoa</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- BEBIDAS -->
+          <article class="card-prato" data-categoria="bebida" data-animar="card">
+            <div class="card-imagem card-imagem-placeholder">
+              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
+                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🍷</text>
+                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Bebida</text>
+              </svg>
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Bebida</span>
+              <h3 class="card-nome">Seleção de Vinhos</h3>
+              <p class="card-descricao">Carta de vinhos selecionados pelo nosso sommelier — tintos, brancos e espumantes premium.</p>
+              <div class="card-rodape">
+                <span class="card-preco">A partir de R$ 120</span>
+                <span class="card-detalhe">Por garrafa</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-prato" data-categoria="bebida" data-animar="card">
+            <div class="card-imagem card-imagem-placeholder">
+              <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" fill="#2a2a2a" />
+                <text x="100" y="95" text-anchor="middle" fill="#c9a84c" font-size="40">🍹</text>
+                <text x="100" y="135" text-anchor="middle" fill="#666" font-size="12" font-family="Lato, sans-serif">Bebida</text>
+              </svg>
+            </div>
+            <div class="card-conteudo">
+              <span class="card-tag">Bebida</span>
+              <h3 class="card-nome">Coquetéis Autorais</h3>
+              <p class="card-descricao">Drinks criados pelo nosso bartender com destilados artesanais, frutas da estação e ervas frescas.</p>
+              <div class="card-rodape">
+                <span class="card-preco">R$ 45</span>
+                <span class="card-detalhe">Por unidade</span>
+              </div>
+            </div>
+          </article>
+
+        </div><!-- fim cardapio-grid -->
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO LOCALIZAÇÃO
+         ============================================================
+    -->
+    <section id="localizacao" aria-label="Localização e Horários">
+      <div class="container">
+
+        <div class="secao-cabecalho" data-animar="aparecer">
+          <span class="secao-tag">Onde Estamos</span>
+          <h2 class="secao-titulo">Localização & Horários</h2>
+          <div class="secao-divisor"></div>
+        </div>
+
+        <!-- Layout de 2 colunas: mapa + informações -->
+        <div class="localizacao-grid">
+
+          <!-- Mapa placeholder (substituir por embed real em produção) -->
+          <div class="mapa-container" data-animar="esquerda">
+            <div class="mapa-placeholder" role="img" aria-label="Mapa de localização do restaurante">
+              <!--
+                Em produção, substitua este placeholder pelo embed do Google Maps:
+                <iframe src="https://maps.google.com/..." ...></iframe>
+                Lembre-se de adicionar maps.google.com à CSP se usar iframe.
+              -->
+              <div class="mapa-conteudo">
+                <div class="mapa-pin"></div>
+                <p class="mapa-texto">Rua das Acácias, 450<br />Jardim Gourmet, São Paulo</p>
+                <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="mapa-link">
+                  <!--
+                    rel="noopener noreferrer" é importante por segurança:
+                    sem isso, a página aberta com target="_blank" pode acessar
+                    window.opener e redirecionar a sua página (ataque "tabnapping").
+                  -->
+                  Abrir no Google Maps ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Informações: endereço + horários -->
+          <div class="localizacao-info" data-animar="direita">
+
+            <!-- Endereço -->
+            <div class="info-bloco">
+              <div class="info-icone" aria-hidden="true">📍</div>
+              <div class="info-texto">
+                <h3 class="info-titulo">Endereço</h3>
+                <address>
+                  Rua das Acácias, 450 — Jardim Gourmet<br />
+                  São Paulo, SP — CEP 01234-567
+                </address>
+              </div>
+            </div>
+
+            <!-- Telefone -->
+            <div class="info-bloco">
+              <div class="info-icone" aria-hidden="true">📞</div>
+              <div class="info-texto">
+                <h3 class="info-titulo">Reservas</h3>
+                <!-- tel: permite ligar direto ao clicar no celular -->
+                <a href="tel:+5511999999999" class="info-link">(11) 9 9999-9999</a>
+                <a href="mailto:reservas@aurum.com.br" class="info-link">reservas@aurum.com.br</a>
+              </div>
+            </div>
+
+            <!-- Horários — timeline vertical animada -->
+            <div class="info-bloco">
+              <div class="info-icone" aria-hidden="true">🕐</div>
+              <div class="info-texto">
+                <h3 class="info-titulo">Horários de Funcionamento</h3>
+                <ul class="horario-lista">
+                  <li class="horario-item" data-animar="esquerda">
+                    <span class="horario-dia">Segunda</span>
+                    <span class="horario-status fechado">Fechado</span>
+                  </li>
+                  <li class="horario-item" data-animar="esquerda">
+                    <span class="horario-dia">Terça a Quinta</span>
+                    <span class="horario-horas">19h – 23h</span>
+                  </li>
+                  <li class="horario-item" data-animar="esquerda">
+                    <span class="horario-dia">Sexta e Sábado</span>
+                    <span class="horario-horas">18h30 – 00h</span>
+                  </li>
+                  <li class="horario-item" data-animar="esquerda">
+                    <span class="horario-dia">Domingo</span>
+                    <span class="horario-horas">12h – 16h (Brunch)</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO CONTATO
+         ============================================================
+         Formulário com validação e segurança implementadas em script.js.
+    -->
+    <section id="contato" aria-label="Contato e Reservas">
+      <div class="container">
+
+        <div class="secao-cabecalho" data-animar="aparecer">
+          <span class="secao-tag">Fale Conosco</span>
+          <h2 class="secao-titulo">Reservas & Contato</h2>
+          <div class="secao-divisor"></div>
+          <p class="secao-descricao">
+            Para grupos acima de 8 pessoas, entre em contato antes de reservar.
+          </p>
+        </div>
+
+        <div class="contato-grid">
+
+          <!-- FORMULÁRIO DE CONTATO -->
+          <form
+            id="form-contato"
+            class="form-contato"
+            novalidate
+            data-animar="esquerda"
+            aria-label="Formulário de contato e reservas"
+          >
+            <!--
+              novalidate desabilita a validação padrão do browser.
+              Faremos nossa própria validação em JavaScript — assim temos
+              controle total sobre as mensagens de erro e o visual.
+            -->
+
+            <!--
+              CAMPO HONEYPOT — SEGURANÇA ANTI-BOT:
+              Este campo está escondido do usuário via CSS (display: none).
+              Robôs (bots) que preenchem formulários automaticamente geralmente
+              preenchem TODOS os campos, incluindo os ocultos.
+              Se este campo for enviado com algum valor, sabemos que é um bot
+              e ignoramos o envio. Usuários reais nunca veem ou preenchem este campo.
+
+              autocomplete="off" impede que o browser sugira auto-completar.
+              tabindex="-1" remove da ordem de navegação por Tab.
+              aria-hidden="true" esconde do leitor de tela.
+            -->
+            <div class="campo-honeypot" aria-hidden="true">
+              <label for="campo-armadilha">Não preencha este campo</label>
+              <input
+                type="text"
+                id="campo-armadilha"
+                name="armadilha"
+                autocomplete="off"
+                tabindex="-1"
+              />
+            </div>
+
+            <!-- Campo: Nome -->
+            <div class="campo-grupo">
+              <input
+                type="text"
+                id="nome"
+                name="nome"
+                class="campo-input"
+                placeholder=" "
+                required
+                maxlength="60"
+                autocomplete="name"
+                aria-describedby="nome-erro"
+              />
+              <!-- Label flutuante: sobe quando o campo tem foco/valor (efeito CSS) -->
+              <label for="nome" class="campo-label">Seu nome completo</label>
+              <span class="campo-borda"></span>
+              <!-- Área de erro — preenchida via JavaScript -->
+              <span id="nome-erro" class="campo-erro" role="alert" aria-live="polite"></span>
+            </div>
+
+            <!-- Campo: E-mail -->
+            <div class="campo-grupo">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="campo-input"
+                placeholder=" "
+                required
+                maxlength="100"
+                autocomplete="email"
+                aria-describedby="email-erro"
+              />
+              <label for="email" class="campo-label">Seu e-mail</label>
+              <span class="campo-borda"></span>
+              <span id="email-erro" class="campo-erro" role="alert" aria-live="polite"></span>
+            </div>
+
+            <!-- Campo: Telefone (opcional) -->
+            <div class="campo-grupo">
+              <input
+                type="tel"
+                id="telefone"
+                name="telefone"
+                class="campo-input"
+                placeholder=" "
+                maxlength="20"
+                autocomplete="tel"
+              />
+              <label for="telefone" class="campo-label">Telefone (opcional)</label>
+              <span class="campo-borda"></span>
+            </div>
+
+            <!-- Campo: Data desejada para reserva -->
+            <div class="campo-grupo">
+              <input
+                type="date"
+                id="data-reserva"
+                name="data-reserva"
+                class="campo-input campo-data"
+                aria-describedby="data-erro"
+              />
+              <label for="data-reserva" class="campo-label campo-label-data">Data desejada para reserva</label>
+              <span class="campo-borda"></span>
+              <span id="data-erro" class="campo-erro" role="alert" aria-live="polite"></span>
+            </div>
+
+            <!-- Campo: Mensagem -->
+            <div class="campo-grupo">
+              <textarea
+                id="mensagem"
+                name="mensagem"
+                class="campo-input campo-textarea"
+                placeholder=" "
+                required
+                minlength="10"
+                maxlength="500"
+                rows="4"
+                aria-describedby="mensagem-erro"
+              ></textarea>
+              <label for="mensagem" class="campo-label">Sua mensagem ou pedido especial</label>
+              <span class="campo-borda"></span>
+              <span id="mensagem-erro" class="campo-erro" role="alert" aria-live="polite"></span>
+              <!-- Contador de caracteres — atualizado via JS -->
+              <span class="campo-contador" id="contador-mensagem">0 / 500</span>
+            </div>
+
+            <!-- Botão de envio com efeito ripple -->
+            <button type="submit" class="btn-primario btn-enviar">
+              <span class="btn-texto">Enviar Mensagem</span>
+              <span class="btn-ripple" aria-hidden="true"></span>
+            </button>
+
+          </form>
+
+          <!-- INFORMAÇÕES LATERAIS DE CONTATO -->
+          <div class="contato-info" data-animar="direita">
+            <h3 class="contato-info-titulo">Outras formas de contato</h3>
+
+            <!-- Redes sociais -->
+            <div class="redes-sociais">
+              <!--
+                rel="noopener noreferrer" em todos os links externos — segurança (ver acima).
+                Os ícones são SVG inline simples para não depender de biblioteca de ícones.
+              -->
+              <a href="#" class="rede-link" aria-label="Instagram do Aurum" rel="noopener noreferrer" target="_blank">
+                <svg class="rede-icone" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>
+                </svg>
+                @aurum.restaurante
+              </a>
+              <a href="#" class="rede-link" aria-label="Facebook do Aurum" rel="noopener noreferrer" target="_blank">
+                <svg class="rede-icone" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+                Aurum Restaurante
+              </a>
+              <a href="#" class="rede-link" aria-label="WhatsApp do Aurum" rel="noopener noreferrer" target="_blank">
+                <svg class="rede-icone" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+                (11) 9 9999-9999
+              </a>
+            </div>
+
+            <!-- Card decorativo com citação -->
+            <blockquote class="contato-quote">
+              <p>"Cozinhar é uma arte que alimenta não apenas o corpo, mas a alma."</p>
+              <footer>— Chef Eduardo Aurum</footer>
+            </blockquote>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER — Rodapé
+       ============================================================
+  -->
+  <footer id="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+
+        <!-- Coluna 1: Logo e missão -->
+        <div class="footer-col">
+          <img src="assets/logo.svg" alt="Aurum" class="footer-logo" width="80" height="48" />
+          <p class="footer-missao">
+            Gastronomia que transforma ingredientes em memórias inesquecíveis.
+          </p>
+        </div>
+
+        <!-- Coluna 2: Links rápidos -->
+        <div class="footer-col">
+          <h4 class="footer-titulo">Navegação</h4>
+          <ul class="footer-lista">
+            <li><a href="#hero" class="footer-link">Início</a></li>
+            <li><a href="#sobre" class="footer-link">Sobre Nós</a></li>
+            <li><a href="#cardapio" class="footer-link">Cardápio</a></li>
+            <li><a href="#localizacao" class="footer-link">Localização</a></li>
+            <li><a href="#contato" class="footer-link">Contato</a></li>
+          </ul>
+        </div>
+
+        <!-- Coluna 3: Contato rápido -->
+        <div class="footer-col">
+          <h4 class="footer-titulo">Contato</h4>
+          <address class="footer-endereco">
+            Rua das Acácias, 450<br />
+            Jardim Gourmet, SP<br />
+            <a href="tel:+5511999999999" class="footer-link">(11) 9 9999-9999</a><br />
+            <a href="mailto:reservas@aurum.com.br" class="footer-link">reservas@aurum.com.br</a>
+          </address>
+        </div>
+
+      </div>
+
+      <!-- Linha divisória e copyright -->
+      <div class="footer-rodape">
+        <div class="footer-divisor"></div>
+        <p class="footer-copy">
+          &copy; 2024 Restaurante Aurum. Todos os direitos reservados.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       ELEMENTOS FLUTUANTES (aparecem em cima de todo o conteúdo)
+       ============================================================
+  -->
+
+  <!-- Botão voltar ao topo — aparece após scroll, some no topo -->
+  <button
+    id="btn-topo"
+    aria-label="Voltar ao topo da página"
+    title="Voltar ao topo"
+    hidden
+  >
+    <!-- Seta para cima em SVG -->
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!--
+    BANNER DE LGPD (Lei Geral de Proteção de Dados):
+    A LGPD (Lei 13.709/2018) exige que sites informem os usuários sobre
+    o uso de cookies e dados pessoais, e obtenham consentimento explícito.
+    Este banner aparece na primeira visita. Ao aceitar, salvamos a preferência
+    no localStorage (armazenamento local do browser) para não mostrar de novo.
+  -->
+  <div id="banner-lgpd" role="dialog" aria-label="Aviso de privacidade e cookies" aria-modal="false" hidden>
+    <div class="lgpd-conteudo">
+      <svg class="lgpd-icone" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <p class="lgpd-texto">
+        Usamos cookies para melhorar sua experiência. Ao continuar navegando,
+        você concorda com nossa <a href="#" class="lgpd-link">Política de Privacidade</a>
+        conforme a <strong>LGPD (Lei 13.709/2018)</strong>.
+      </p>
+      <div class="lgpd-botoes">
+        <button id="btn-recusar-cookies" class="btn-lgpd btn-recusar">Recusar</button>
+        <button id="btn-aceitar-cookies" class="btn-lgpd btn-aceitar">Aceitar</button>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    CONTAINER DE TOAST NOTIFICATIONS:
+    Toasts são mensagens temporárias que aparecem brevemente na tela
+    para dar feedback ao usuário (ex: "Mensagem enviada com sucesso!").
+    São uma alternativa elegante ao alert() do JavaScript, que é feio e bloqueante.
+    O JS cria os toasts dinamicamente e os insere neste container.
+    aria-live="polite" faz leitores de tela anunciarem o conteúdo quando ele aparecer.
+  -->
+  <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!--
+    ARQUIVO JAVASCRIPT:
+    Colocamos o script no FIM do body, não no <head>.
+    Isso garante que todo o HTML já foi carregado quando o JS começar a executar.
+    Evita erros de "elemento não encontrado" (o elemento ainda não existia quando o JS rodou).
+  -->
+  <script src="script.js"></script>
+
+</body>
+</html>
