@@ -2,6 +2,8 @@
 
 Landing page para um restaurante gourmet fictício, com cardápio digital, seção de localização e contato. Feito com HTML, CSS e JavaScript puros — sem framework — como estudo de fundamentos de front-end.
 
+🔗 **[Ver demo ao vivo](https://jdmatta.github.io/ProjetoEstudo1/)**
+
 ![Home do site Aurum — tema escuro com dourado](docs/img/home.png)
 
 ## Funcionalidades
